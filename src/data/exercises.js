@@ -1,32 +1,41 @@
-// Strength exercises (logged as sets × reps × weight), alphabetical.
-export const EXERCISES = [
-  'Back Extension',
-  'Bench Press (bar)',
-  'Bench Press (free weights)',
+// Strength exercises, grouped by body region (each group alphabetical).
+// These drive the dividers in the exercise dropdowns.
+const UPPER_BODY = [
+  'Bench Press',
   'Bicep Curl',
-  'Cable Rotation',
   'Hang',
-  'Hip Thrust',
   'Lat Pulldown',
+  'Seated Row',
+  'Shoulder Press',
+  'Single Arm Row',
+]
+
+const LOWER_BODY = [
+  'Back Extension',
+  'Hip Thrust',
   'Leg Curls',
   'Leg Press (1 leg)',
   'Leg Press (2 legs)',
-  'Plank Drag',
   'Romanian Deadlift',
-  'Shoulder Press',
-  'Single Arm Row',
   'Squat',
 ]
 
+const CORE = ['Cable Rotation', 'Plank Drag']
+
+// Flat list of all strength exercises (used for validation / ALL_EXERCISES).
+export const EXERCISES = [...UPPER_BODY, ...LOWER_BODY, ...CORE]
+
 // Warm-up / cardio exercises (logged as minutes + intensity), alphabetical.
-export const CARDIO_EXERCISES = ['Cycling', 'Elliptical', 'Jump Rope', 'Rowing', 'Running']
+export const CARDIO_EXERCISES = ['Cycling', 'Jump Rope', 'Rowing', 'Running', 'Ski irk', 'Stairmaster']
 
 // Intensity options for cardio.
 export const INTENSITIES = ['Low', 'Medium', 'High']
 
-// Grouped options for the exercise dropdowns (strength + cardio).
+// Grouped options for the exercise dropdowns (body-region dividers + cardio).
 export const EXERCISE_GROUPS = [
-  { label: 'Exercises', options: EXERCISES },
+  { label: 'Upper body', options: UPPER_BODY },
+  { label: 'Lower body', options: LOWER_BODY },
+  { label: 'Core', options: CORE },
   { label: 'Warm-up / Cardio', options: CARDIO_EXERCISES },
 ]
 
