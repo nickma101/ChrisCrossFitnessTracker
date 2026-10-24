@@ -96,3 +96,16 @@ export function needsVariant(fullName) {
   const { base, variant } = splitVariant(fullName)
   return Boolean(getVariants(base)) && !variant
 }
+
+// The ranked list of focus categories.
+export const CATEGORIES = ['Upper body', 'Lower body', 'Core', 'Cardio']
+
+// Maps an exercise (any name/variant) to its focus category, or null.
+export function exerciseCategory(name) {
+  const { base } = splitVariant(name)
+  if (CARDIO_EXERCISES.includes(base)) return 'Cardio'
+  if (UPPER_BODY.includes(base)) return 'Upper body'
+  if (LOWER_BODY.includes(base)) return 'Lower body'
+  if (CORE.includes(base)) return 'Core'
+  return null
+}

@@ -3,6 +3,46 @@
   margin-bottom: 20px;
 }
 
+.summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  margin-bottom: 24px;
+}
+
+.summaryCard {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.summaryTitle {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.rankList {
+  margin: 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rankList li {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
 .loading {
   color: var(--text-muted);
   padding: 24px 4px;
