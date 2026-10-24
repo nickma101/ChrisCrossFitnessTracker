@@ -5,7 +5,14 @@ import EmptyState from '../components/EmptyState.jsx'
 import Button from '../components/Button.jsx'
 import { usePlans } from '../context/TrainingPlansContext.jsx'
 import { useAppData } from '../context/AppDataContext.jsx'
-import { EXERCISE_GROUPS, INTENSITIES, isCardio } from '../data/exercises.js'
+import {
+  EXERCISE_GROUPS,
+  INTENSITIES,
+  isCardio,
+  getVariants,
+  effectiveName,
+  splitVariant,
+} from '../data/exercises.js'
 import { makeId } from '../lib/storage.js'
 import styles from './SessionEditor.module.css'
 
@@ -120,8 +127,14 @@ export default function SessionEditor() {
     }
   }, [isEdit, existing, seeded])
 
-  const changeName = (eid, newName) =>
-    setEntries((prev) => prev.map((e) => (e.id === eid ? { ...makeEntry(newName), id: eid } : e)))
+  const changeBase = (eid, base) =>
+    setEntries((prev) => prev.map((e) => (e.id === eid ? { ...makeEntry(base), id: eid } : e)))
+  const setVariant = (eid, variant) =>
+    setEntries((prev) =>
+      prev.map((e) =>
+        e.id === eid ? { ...e, name: effectiveName(splitVariant(e.name).base, variant) } : e,
+      ),
+    )
   const removeEntry = (eid) => setEntries((prev) => prev.filter((e) => e.id !== eid))
   const addEntry = () => setEntries((prev) => [...prev, makeEntry('')])
 
@@ -266,13 +279,16 @@ export default function SessionEditor() {
       )}
 
       <div className={styles.exercises}>
-        {entries.map((entry) => (
+        {entries.map((entry) => {
+          const { base, variant } = splitVariant(entry.name)
+          const variants = getVariants(base)
+          return (
           <div key={entry.id} className={styles.exercise}>
             <div className={styles.exHead}>
               <select
                 className={styles.exSelect}
-                value={entry.name}
-                onChange={(e) => changeName(entry.id, e.target.value)}
+                value={base}
+                onChange={(e) => changeBase(entry.id, e.target.value)}
                 aria-label="Exercise"
               >
                 <option value="">Choose an exercise…</option>
@@ -295,6 +311,22 @@ export default function SessionEditor() {
                 ✕
               </button>
             </div>
+
+            {variants && (
+              <select
+                className={styles.variantSelect}
+                value={variant}
+                onChange={(e) => setVariant(entry.id, e.target.value)}
+                aria-label="Variant"
+              >
+                <option value="">Choose type…</option>
+                {variants.map((v) => (
+                  <option key={v} value={v}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            )}
 
             {entry.type === 'cardio' ? (
               <div className={styles.cardioFields}>
@@ -377,7 +409,8 @@ export default function SessionEditor() {
               onChange={(e) => updateNotes(entry.id, e.target.value)}
             />
           </div>
-        ))}
+          )
+        })}
       </div>
 
       <Button variant="secondary" className={styles.addExercise} onClick={addEntry}>

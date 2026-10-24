@@ -63,3 +63,30 @@ export const ALL_EXERCISES = [...EXERCISES, ...CARDIO_EXERCISES]
 export function isCardio(name) {
   return CARDIO_EXERCISES.includes(name)
 }
+
+// Exercise-specific sub-options. Picking a variant makes it a distinct
+// exercise (stored as "Base (Variant)"), tracked separately in stats/history.
+export const EXERCISE_VARIANTS = {
+  'Bench Press': ['Bar', 'Free weights', 'Machine'],
+}
+
+// The variants for a base exercise name, or null if it has none.
+export function getVariants(baseName) {
+  return EXERCISE_VARIANTS[baseName] ?? null
+}
+
+// Combine a base name + variant into the stored/displayed exercise name.
+export function effectiveName(baseName, variant) {
+  return variant ? `${baseName} (${variant})` : baseName
+}
+
+// Split a stored name back into { base, variant } for the editors.
+export function splitVariant(fullName) {
+  if (!fullName) return { base: '', variant: '' }
+  for (const [base, variants] of Object.entries(EXERCISE_VARIANTS)) {
+    for (const v of variants) {
+      if (fullName === `${base} (${v})`) return { base, variant: v }
+    }
+  }
+  return { base: fullName, variant: '' }
+}

@@ -6,7 +6,13 @@ import Button from '../components/Button.jsx'
 import { useActiveWorkout } from '../context/ActiveWorkoutContext.jsx'
 import { useAppData } from '../context/AppDataContext.jsx'
 import { usePlans } from '../context/TrainingPlansContext.jsx'
-import { EXERCISE_GROUPS, INTENSITIES } from '../data/exercises.js'
+import {
+  EXERCISE_GROUPS,
+  INTENSITIES,
+  getVariants,
+  effectiveName,
+  splitVariant,
+} from '../data/exercises.js'
 import { blankStrengthEntry, blankEntry, loggedCount, commitEntries } from '../lib/workoutDraft.js'
 import styles from './WorkoutSession.module.css'
 
@@ -57,8 +63,16 @@ export default function WorkoutSession() {
   const setLog = (fn) => patchWorkout((a) => ({ ...a, log: fn(a.log) }))
   const setName = (name) => patchWorkout((a) => ({ ...a, name }))
 
-  const changeName = (id, name) =>
-    setLog((log) => log.map((e) => (e.id === id ? { ...blankEntry(name), id } : e)))
+  // Changing the base exercise rebuilds the entry (new type/targets).
+  const changeBase = (id, base) =>
+    setLog((log) => log.map((e) => (e.id === id ? { ...blankEntry(base), id } : e)))
+  // Changing the variant only renames the entry, keeping logged sets/notes.
+  const setVariant = (id, variant) =>
+    setLog((log) =>
+      log.map((e) =>
+        e.id === id ? { ...e, name: effectiveName(splitVariant(e.name).base, variant) } : e,
+      ),
+    )
   const removeEntry = (id) => setLog((log) => log.filter((e) => e.id !== id))
   const addExercise = () => setLog((log) => [...log, blankStrengthEntry('')])
 
@@ -165,10 +179,13 @@ export default function WorkoutSession() {
       </label>
 
       <div className={styles.exercises}>
-        {active.log.map((entry) => (
+        {active.log.map((entry) => {
+          const { base, variant } = splitVariant(entry.name)
+          const variants = getVariants(base)
+          return (
           <div key={entry.id} className={styles.exercise}>
             <div className={styles.exHead}>
-              <ExerciseSelect value={entry.name} onChange={(n) => changeName(entry.id, n)} />
+              <ExerciseSelect value={base} onChange={(b) => changeBase(entry.id, b)} />
               {entry.type === 'cardio'
                 ? entry.targetMinutes && (
                     <span className={styles.target}>{entry.targetMinutes} min</span>
@@ -188,6 +205,22 @@ export default function WorkoutSession() {
                 ✕
               </button>
             </div>
+
+            {variants && (
+              <select
+                className={styles.variantSelect}
+                value={variant}
+                onChange={(e) => setVariant(entry.id, e.target.value)}
+                aria-label="Variant"
+              >
+                <option value="">Choose type…</option>
+                {variants.map((v) => (
+                  <option key={v} value={v}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            )}
 
             {entry.type === 'cardio' ? (
               <div className={styles.cardio}>
@@ -293,7 +326,8 @@ export default function WorkoutSession() {
               onChange={(e) => updateNotes(entry.id, e.target.value)}
             />
           </div>
-        ))}
+          )
+        })}
       </div>
 
       <Button variant="secondary" className={styles.addExercise} onClick={addExercise}>

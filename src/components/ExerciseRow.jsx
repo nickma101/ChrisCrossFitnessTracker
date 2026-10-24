@@ -1,9 +1,18 @@
-import { EXERCISE_GROUPS, INTENSITIES, isCardio } from '../data/exercises.js'
+import {
+  EXERCISE_GROUPS,
+  INTENSITIES,
+  isCardio,
+  getVariants,
+  effectiveName,
+  splitVariant,
+} from '../data/exercises.js'
 import styles from './ExerciseRow.module.css'
 
 export default function ExerciseRow({ index, exercise, onChange, onRemove }) {
   const update = (field, value) => onChange({ ...exercise, [field]: value })
-  const cardio = isCardio(exercise.name)
+  const { base, variant } = splitVariant(exercise.name)
+  const variants = getVariants(base)
+  const cardio = isCardio(base)
 
   return (
     <div className={styles.row}>
@@ -11,7 +20,7 @@ export default function ExerciseRow({ index, exercise, onChange, onRemove }) {
         <span className={styles.badge}>{index + 1}</span>
         <select
           className={styles.select}
-          value={exercise.name}
+          value={base}
           onChange={(e) => update('name', e.target.value)}
           aria-label="Exercise"
         >
@@ -35,6 +44,22 @@ export default function ExerciseRow({ index, exercise, onChange, onRemove }) {
           ✕
         </button>
       </div>
+
+      {variants && (
+        <select
+          className={styles.variantSelect}
+          value={variant}
+          onChange={(e) => update('name', effectiveName(base, e.target.value))}
+          aria-label="Variant"
+        >
+          <option value="">Choose type…</option>
+          {variants.map((v) => (
+            <option key={v} value={v}>
+              {v}
+            </option>
+          ))}
+        </select>
+      )}
 
       {cardio ? (
         <div className={styles.fields}>

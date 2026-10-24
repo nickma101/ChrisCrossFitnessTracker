@@ -44,6 +44,22 @@
   border-color: #f87171;
 }
 
+.variantSelect {
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font: inherit;
+  appearance: none;
+}
+.variantSelect:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
 .fields {
   display: flex;
   gap: 12px;
