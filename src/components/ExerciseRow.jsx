@@ -1,17 +1,10 @@
-import {
-  EXERCISE_GROUPS,
-  INTENSITIES,
-  isCardio,
-  getVariants,
-  effectiveName,
-  splitVariant,
-} from '../data/exercises.js'
+import { EXERCISE_GROUPS, INTENSITIES, isCardio, splitVariant } from '../data/exercises.js'
+import VariantPicker from './VariantPicker.jsx'
 import styles from './ExerciseRow.module.css'
 
 export default function ExerciseRow({ index, exercise, onChange, onRemove }) {
   const update = (field, value) => onChange({ ...exercise, [field]: value })
-  const { base, variant } = splitVariant(exercise.name)
-  const variants = getVariants(base)
+  const base = splitVariant(exercise.name).base
   const cardio = isCardio(base)
 
   return (
@@ -45,21 +38,7 @@ export default function ExerciseRow({ index, exercise, onChange, onRemove }) {
         </button>
       </div>
 
-      {variants && (
-        <select
-          className={styles.variantSelect}
-          value={variant}
-          onChange={(e) => update('name', effectiveName(base, e.target.value))}
-          aria-label="Variant"
-        >
-          <option value="">Choose type…</option>
-          {variants.map((v) => (
-            <option key={v} value={v}>
-              {v}
-            </option>
-          ))}
-        </select>
-      )}
+      <VariantPicker name={exercise.name} onChange={(full) => update('name', full)} />
 
       {cardio ? (
         <div className={styles.fields}>

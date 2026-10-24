@@ -90,3 +90,9 @@ export function splitVariant(fullName) {
   }
   return { base: fullName, variant: '' }
 }
+
+// True when an exercise has variants but none has been chosen yet.
+export function needsVariant(fullName) {
+  const { base, variant } = splitVariant(fullName)
+  return Boolean(getVariants(base)) && !variant
+}

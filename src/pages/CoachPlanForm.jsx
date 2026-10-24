@@ -7,7 +7,7 @@ import ScheduleField from '../components/ScheduleField.jsx'
 import { getAthlete } from '../data/coachAthletes.js'
 import { useAppData } from '../context/AppDataContext.jsx'
 import { normalizeSchedule } from '../data/schedule.js'
-import { isCardio } from '../data/exercises.js'
+import { isCardio, needsVariant } from '../data/exercises.js'
 import { makeId } from '../lib/storage.js'
 import styles from './PlanForm.module.css'
 
@@ -52,7 +52,8 @@ export default function CoachPlanForm() {
     () => exercises.filter((e) => e.name.trim()).length,
     [exercises],
   )
-  const canSave = name.trim().length > 0 && namedCount > 0
+  const missingVariant = exercises.some((e) => e.name.trim() && needsVariant(e.name))
+  const canSave = name.trim().length > 0 && namedCount > 0 && !missingVariant
 
   const handleSave = () => {
     const cleaned = exercises

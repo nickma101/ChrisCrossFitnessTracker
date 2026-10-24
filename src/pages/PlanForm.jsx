@@ -6,7 +6,7 @@ import ExerciseRow from '../components/ExerciseRow.jsx'
 import ScheduleField from '../components/ScheduleField.jsx'
 import { usePlans } from '../context/TrainingPlansContext.jsx'
 import { normalizeSchedule } from '../data/schedule.js'
-import { isCardio } from '../data/exercises.js'
+import { isCardio, needsVariant } from '../data/exercises.js'
 import { makeId } from '../lib/storage.js'
 import styles from './PlanForm.module.css'
 
@@ -59,7 +59,8 @@ export default function PlanForm() {
     () => exercises.filter((e) => e.name.trim()).length,
     [exercises],
   )
-  const canSave = name.trim().length > 0 && namedCount > 0
+  const missingVariant = exercises.some((e) => e.name.trim() && needsVariant(e.name))
+  const canSave = name.trim().length > 0 && namedCount > 0 && !missingVariant
 
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')

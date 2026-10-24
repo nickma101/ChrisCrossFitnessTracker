@@ -6,13 +6,8 @@ import Button from '../components/Button.jsx'
 import { useActiveWorkout } from '../context/ActiveWorkoutContext.jsx'
 import { useAppData } from '../context/AppDataContext.jsx'
 import { usePlans } from '../context/TrainingPlansContext.jsx'
-import {
-  EXERCISE_GROUPS,
-  INTENSITIES,
-  getVariants,
-  effectiveName,
-  splitVariant,
-} from '../data/exercises.js'
+import { EXERCISE_GROUPS, INTENSITIES, splitVariant, needsVariant } from '../data/exercises.js'
+import VariantPicker from '../components/VariantPicker.jsx'
 import { blankStrengthEntry, blankEntry, loggedCount, commitEntries } from '../lib/workoutDraft.js'
 import styles from './WorkoutSession.module.css'
 
@@ -66,13 +61,9 @@ export default function WorkoutSession() {
   // Changing the base exercise rebuilds the entry (new type/targets).
   const changeBase = (id, base) =>
     setLog((log) => log.map((e) => (e.id === id ? { ...blankEntry(base), id } : e)))
-  // Changing the variant only renames the entry, keeping logged sets/notes.
-  const setVariant = (id, variant) =>
-    setLog((log) =>
-      log.map((e) =>
-        e.id === id ? { ...e, name: effectiveName(splitVariant(e.name).base, variant) } : e,
-      ),
-    )
+  // Picking a variant only renames the entry, keeping logged sets/notes.
+  const renameEntry = (id, name) =>
+    setLog((log) => log.map((e) => (e.id === id ? { ...e, name } : e)))
   const removeEntry = (id) => setLog((log) => log.filter((e) => e.id !== id))
   const addExercise = () => setLog((log) => [...log, blankStrengthEntry('')])
 
@@ -133,6 +124,16 @@ export default function WorkoutSession() {
   }
 
   const finish = async () => {
+    // Require a variant choice for any exercise being logged that has variants.
+    const unmet = active.log.some((e) => {
+      const willCommit =
+        e.type === 'cardio' ? e.logged && e.minutes !== '' : e.sets.some((s) => s.logged)
+      return willCommit && needsVariant(e.name)
+    })
+    if (unmet) {
+      window.alert('Pick a type for each exercise (e.g. Bar / Free weights / Machine) before finishing.')
+      return
+    }
     setSaving(true)
     const entries = commitEntries(active.log)
     try {
@@ -180,8 +181,7 @@ export default function WorkoutSession() {
 
       <div className={styles.exercises}>
         {active.log.map((entry) => {
-          const { base, variant } = splitVariant(entry.name)
-          const variants = getVariants(base)
+          const base = splitVariant(entry.name).base
           return (
           <div key={entry.id} className={styles.exercise}>
             <div className={styles.exHead}>
@@ -206,21 +206,8 @@ export default function WorkoutSession() {
               </button>
             </div>
 
-            {variants && (
-              <select
-                className={styles.variantSelect}
-                value={variant}
-                onChange={(e) => setVariant(entry.id, e.target.value)}
-                aria-label="Variant"
-              >
-                <option value="">Choose type…</option>
-                {variants.map((v) => (
-                  <option key={v} value={v}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-            )}
+            <VariantPicker name={entry.name} onChange={(full) => renameEntry(entry.id, full)} />
+
 
             {entry.type === 'cardio' ? (
               <div className={styles.cardio}>
