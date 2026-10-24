@@ -188,6 +188,23 @@
   border-color: var(--accent);
 }
 
+.notes {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+}
+.notes:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
 .addExercise {
   width: 100%;
   margin-top: var(--gap);

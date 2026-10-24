@@ -5,6 +5,7 @@ import EmptyState from '../components/EmptyState.jsx'
 import Button from '../components/Button.jsx'
 import { useActiveWorkout } from '../context/ActiveWorkoutContext.jsx'
 import { useAppData } from '../context/AppDataContext.jsx'
+import { usePlans } from '../context/TrainingPlansContext.jsx'
 import { EXERCISE_GROUPS, INTENSITIES } from '../data/exercises.js'
 import { blankStrengthEntry, blankEntry, loggedCount, commitEntries } from '../lib/workoutDraft.js'
 import styles from './WorkoutSession.module.css'
@@ -35,6 +36,7 @@ export default function WorkoutSession() {
   const navigate = useNavigate()
   const { active, patchWorkout, discardWorkout } = useActiveWorkout()
   const { logSession } = useAppData()
+  const { getPlan, updatePlan } = usePlans()
   const [saving, setSaving] = useState(false)
 
   const logged = useMemo(() => (active ? loggedCount(active.log) : 0), [active])
@@ -94,6 +96,28 @@ export default function WorkoutSession() {
   const toggleCardio = (id) =>
     setLog((log) => log.map((e) => (e.id === id ? { ...e, logged: !e.logged } : e)))
 
+  const updateNotes = (id, val) =>
+    setLog((log) => log.map((e) => (e.id === id ? { ...e, notes: val } : e)))
+
+  // Push any edited notes back onto the source plan's matching exercises.
+  const syncNotesToPlan = async () => {
+    if (!active.planId) return
+    const plan = getPlan(active.planId)
+    if (!plan) return
+    let changed = false
+    const exercises = plan.exercises.map((ex) => {
+      const entry = active.log.find((e) => e.id === ex.id)
+      if (!entry) return ex
+      const newNotes = (entry.notes ?? '').trim()
+      if (newNotes === (ex.notes ?? '')) return ex
+      changed = true
+      return { ...ex, notes: newNotes }
+    })
+    if (changed) {
+      await updatePlan(plan.id, { name: plan.name, exercises, schedule: plan.schedule })
+    }
+  }
+
   const finish = async () => {
     setSaving(true)
     const entries = commitEntries(active.log)
@@ -104,11 +128,18 @@ export default function WorkoutSession() {
         entries,
         performedAt: Date.now(),
       })
-      discardWorkout()
-      navigate('/history')
     } catch {
       setSaving(false)
+      return
     }
+    // Best-effort: the workout is already saved even if the plan sync fails.
+    try {
+      await syncNotesToPlan()
+    } catch {
+      // ignore
+    }
+    discardWorkout()
+    navigate('/history')
   }
 
   const discard = () => {
@@ -253,6 +284,14 @@ export default function WorkoutSession() {
                 </button>
               </>
             )}
+
+            <textarea
+              className={styles.notes}
+              rows="2"
+              placeholder="Notes…"
+              value={entry.notes ?? ''}
+              onChange={(e) => updateNotes(entry.id, e.target.value)}
+            />
           </div>
         ))}
       </div>

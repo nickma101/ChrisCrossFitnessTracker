@@ -3,7 +3,8 @@ import { isCardio } from '../data/exercises.js'
 
 // A workout "draft" is the in-progress workout held in ActiveWorkoutContext.
 // Entries are either strength (sets with reps/weight + a per-set `logged`
-// flag) or cardio (minutes + intensity + a single `logged` flag).
+// flag) or cardio (minutes + intensity + a single `logged` flag). Both carry
+// a free-text `notes` field, pre-filled from the plan when applicable.
 
 export function blankStrengthEntry(name = '') {
   return {
@@ -12,6 +13,7 @@ export function blankStrengthEntry(name = '') {
     type: 'strength',
     targetSets: null,
     targetReps: null,
+    notes: '',
     sets: [{ reps: '', weight: '', logged: false }],
   }
 }
@@ -24,6 +26,7 @@ export function blankCardioEntry(name = '') {
     targetMinutes: null,
     minutes: '',
     intensity: '',
+    notes: '',
     logged: false,
   }
 }
@@ -33,7 +36,8 @@ export function blankEntry(name = '') {
   return isCardio(name) ? blankCardioEntry(name) : blankStrengthEntry(name)
 }
 
-// Build a draft entry from a plan exercise (carrying targets across).
+// Build a draft entry from a plan exercise (carrying targets + notes across).
+// The entry id is the plan exercise's id, so notes can be synced back later.
 export function entryFromPlanExercise(ex) {
   const type = ex.type || (isCardio(ex.name) ? 'cardio' : 'strength')
   if (type === 'cardio') {
@@ -44,6 +48,7 @@ export function entryFromPlanExercise(ex) {
       targetMinutes: ex.minutes ?? null,
       minutes: '',
       intensity: ex.intensity ?? '',
+      notes: ex.notes ?? '',
       logged: false,
     }
   }
@@ -54,6 +59,7 @@ export function entryFromPlanExercise(ex) {
     type: 'strength',
     targetSets: ex.sets ?? null,
     targetReps: ex.reps ?? null,
+    notes: ex.notes ?? '',
     sets: Array.from({ length: count }, () => ({ reps: '', weight: '', logged: false })),
   }
 }
@@ -88,12 +94,14 @@ export function commitEntries(log) {
           type: 'cardio',
           minutes: e.minutes === '' ? null : Number(e.minutes),
           intensity: e.intensity || null,
+          notes: (e.notes || '').trim(),
         }
       }
       return {
         exerciseName: e.name,
         targetSets: e.targetSets,
         targetReps: e.targetReps,
+        notes: (e.notes || '').trim(),
         sets: e.sets
           .filter((s) => s.logged)
           .map((s) => ({

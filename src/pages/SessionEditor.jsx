@@ -15,9 +15,17 @@ function blankSet() {
 
 function makeEntry(name) {
   if (isCardio(name)) {
-    return { id: makeId(), name, type: 'cardio', minutes: '', intensity: '' }
+    return { id: makeId(), name, type: 'cardio', minutes: '', intensity: '', notes: '' }
   }
-  return { id: makeId(), name, type: 'strength', targetSets: null, targetReps: null, sets: [blankSet()] }
+  return {
+    id: makeId(),
+    name,
+    type: 'strength',
+    targetSets: null,
+    targetReps: null,
+    notes: '',
+    sets: [blankSet()],
+  }
 }
 
 function dateToInput(ms) {
@@ -41,6 +49,7 @@ function toEditableEntries(entries) {
         type: 'cardio',
         minutes: e.minutes == null ? '' : String(e.minutes),
         intensity: e.intensity ?? '',
+        notes: e.notes ?? '',
       }
     }
     return {
@@ -49,6 +58,7 @@ function toEditableEntries(entries) {
       type: 'strength',
       targetSets: e.targetSets ?? null,
       targetReps: e.targetReps ?? null,
+      notes: e.notes ?? '',
       sets:
         e.sets && e.sets.length
           ? e.sets.map((s) => ({
@@ -64,7 +74,14 @@ function planToEntries(plan) {
   return plan.exercises.map((ex) => {
     const type = ex.type || (isCardio(ex.name) ? 'cardio' : 'strength')
     if (type === 'cardio') {
-      return { id: makeId(), name: ex.name, type: 'cardio', minutes: '', intensity: ex.intensity ?? '' }
+      return {
+        id: makeId(),
+        name: ex.name,
+        type: 'cardio',
+        minutes: '',
+        intensity: ex.intensity ?? '',
+        notes: ex.notes ?? '',
+      }
     }
     const count = ex.sets && ex.sets > 0 ? ex.sets : 1
     return {
@@ -73,6 +90,7 @@ function planToEntries(plan) {
       type: 'strength',
       targetSets: ex.sets ?? null,
       targetReps: ex.reps ?? null,
+      notes: ex.notes ?? '',
       sets: Array.from({ length: count }, blankSet),
     }
   })
@@ -109,6 +127,8 @@ export default function SessionEditor() {
 
   const updateCardio = (eid, field, val) =>
     setEntries((prev) => prev.map((e) => (e.id === eid ? { ...e, [field]: val } : e)))
+  const updateNotes = (eid, val) =>
+    setEntries((prev) => prev.map((e) => (e.id === eid ? { ...e, notes: val } : e)))
   const updateSet = (eid, i, field, val) =>
     setEntries((prev) =>
       prev.map((e) =>
@@ -148,11 +168,13 @@ export default function SessionEditor() {
               type: 'cardio',
               minutes: e.minutes === '' ? null : Number(e.minutes),
               intensity: e.intensity || null,
+              notes: (e.notes || '').trim(),
             }
           : {
               exerciseName: e.name,
               targetSets: e.targetSets,
               targetReps: e.targetReps,
+              notes: (e.notes || '').trim(),
               sets: e.sets
                 .filter((s) => s.reps !== '' || s.weight !== '')
                 .map((s) => ({
@@ -346,6 +368,14 @@ export default function SessionEditor() {
                 </button>
               </>
             )}
+
+            <textarea
+              className={styles.notes}
+              rows="2"
+              placeholder="Notes…"
+              value={entry.notes ?? ''}
+              onChange={(e) => updateNotes(entry.id, e.target.value)}
+            />
           </div>
         ))}
       </div>
