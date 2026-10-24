@@ -33,10 +33,10 @@ export const INTENSITIES = ['Low', 'Medium', 'High']
 
 // Grouped options for the exercise dropdowns (body-region dividers + cardio).
 export const EXERCISE_GROUPS = [
+  { label: 'Warm-up / Cardio', options: CARDIO_EXERCISES },
   { label: 'Upper body', options: UPPER_BODY },
   { label: 'Lower body', options: LOWER_BODY },
   { label: 'Core', options: CORE },
-  { label: 'Warm-up / Cardio', options: CARDIO_EXERCISES },
 ]
 
 export const ALL_EXERCISES = [...EXERCISES, ...CARDIO_EXERCISES]
