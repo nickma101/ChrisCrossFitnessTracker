@@ -1,25 +1,25 @@
-// Strength exercises (logged as sets × reps × weight), in display order.
+// Strength exercises (logged as sets × reps × weight), alphabetical.
 export const EXERCISES = [
+  'Back Extension',
   'Bench Press (bar)',
   'Bench Press (free weights)',
-  'Shoulder Press',
-  'Lat Pulldown',
   'Bicep Curl',
-  'Single Arm Row',
-  'Leg Press (1 leg)',
-  'Leg Press (2 legs)',
-  'Leg Curls',
-  'Squat',
-  'Hip Thrust',
-  'Romanian Deadlift',
   'Cable Rotation',
   'Hang',
+  'Hip Thrust',
+  'Lat Pulldown',
+  'Leg Curls',
+  'Leg Press (1 leg)',
+  'Leg Press (2 legs)',
   'Plank Drag',
-  'Back Extension',
+  'Romanian Deadlift',
+  'Shoulder Press',
+  'Single Arm Row',
+  'Squat',
 ]
 
-// Warm-up / cardio exercises (logged as minutes + intensity, not sets/reps).
-export const CARDIO_EXERCISES = ['Running', 'Cycling', 'Rowing', 'Elliptical', 'Jump Rope']
+// Warm-up / cardio exercises (logged as minutes + intensity), alphabetical.
+export const CARDIO_EXERCISES = ['Cycling', 'Elliptical', 'Jump Rope', 'Rowing', 'Running']
 
 // Intensity options for cardio.
 export const INTENSITIES = ['Low', 'Medium', 'High']
