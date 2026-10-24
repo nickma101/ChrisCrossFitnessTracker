@@ -6,7 +6,13 @@ import Button from '../components/Button.jsx'
 import { useActiveWorkout } from '../context/ActiveWorkoutContext.jsx'
 import { useAppData } from '../context/AppDataContext.jsx'
 import { usePlans } from '../context/TrainingPlansContext.jsx'
-import { EXERCISE_GROUPS, INTENSITIES, splitVariant, needsVariant } from '../data/exercises.js'
+import {
+  EXERCISE_GROUPS,
+  INTENSITIES,
+  splitVariant,
+  needsVariant,
+  hasDistance,
+} from '../data/exercises.js'
 import VariantPicker from '../components/VariantPicker.jsx'
 import { blankStrengthEntry, blankEntry, loggedCount, commitEntries } from '../lib/workoutDraft.js'
 import styles from './WorkoutSession.module.css'
@@ -224,21 +230,36 @@ export default function WorkoutSession() {
                       onChange={(e) => updateCardio(entry.id, 'minutes', e.target.value)}
                     />
                   </label>
-                  <div className={styles.cardioField}>
-                    <span className={styles.smallLabel}>Intensity</span>
-                    <div className={styles.intensity}>
-                      {INTENSITIES.map((lvl) => (
-                        <button
-                          key={lvl}
-                          type="button"
-                          disabled={entry.logged}
-                          className={`${styles.intBtn} ${entry.intensity === lvl ? styles.intOn : ''}`.trim()}
-                          onClick={() => updateCardio(entry.id, 'intensity', lvl)}
-                        >
-                          {lvl}
-                        </button>
-                      ))}
-                    </div>
+                  {hasDistance(entry.name) && (
+                    <label className={styles.cardioField}>
+                      <span className={styles.smallLabel}>Distance (km)</span>
+                      <input
+                        className={styles.input}
+                        type="number"
+                        inputMode="decimal"
+                        step="0.1"
+                        placeholder="5"
+                        value={entry.distance ?? ''}
+                        readOnly={entry.logged}
+                        onChange={(e) => updateCardio(entry.id, 'distance', e.target.value)}
+                      />
+                    </label>
+                  )}
+                </div>
+                <div className={styles.cardioField}>
+                  <span className={styles.smallLabel}>Intensity</span>
+                  <div className={styles.intensity}>
+                    {INTENSITIES.map((lvl) => (
+                      <button
+                        key={lvl}
+                        type="button"
+                        disabled={entry.logged}
+                        className={`${styles.intBtn} ${entry.intensity === lvl ? styles.intOn : ''}`.trim()}
+                        onClick={() => updateCardio(entry.id, 'intensity', lvl)}
+                      >
+                        {lvl}
+                      </button>
+                    ))}
                   </div>
                 </div>
                 <button

@@ -64,6 +64,13 @@ export function isCardio(name) {
   return CARDIO_EXERCISES.includes(name)
 }
 
+// Cardio exercises that also offer an optional distance (km) field.
+export const DISTANCE_CARDIO = ['Running']
+
+export function hasDistance(name) {
+  return DISTANCE_CARDIO.includes(name)
+}
+
 // Exercise-specific sub-options. Picking a variant makes it a distinct
 // exercise (stored as "Base (Variant)"), tracked separately in stats/history.
 export const EXERCISE_VARIANTS = {

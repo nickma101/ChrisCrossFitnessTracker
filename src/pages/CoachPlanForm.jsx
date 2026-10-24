@@ -72,7 +72,8 @@ export default function CoachPlanForm() {
               id: e.id,
               name: e.name,
               sets: e.sets === '' ? null : Number(e.sets),
-              reps: e.reps === '' ? null : Number(e.reps),
+              // Reps may be a single number or a range like "8-10", so keep it as text.
+              reps: e.reps.trim() === '' ? null : e.reps.trim(),
               notes: e.notes.trim(),
             },
       )

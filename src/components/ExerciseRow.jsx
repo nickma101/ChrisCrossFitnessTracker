@@ -88,10 +88,9 @@ export default function ExerciseRow({ index, exercise, onChange, onRemove }) {
             <span className={styles.label}>Target reps</span>
             <input
               className={styles.input}
-              type="number"
-              inputMode="numeric"
-              min="1"
-              placeholder="10"
+              type="text"
+              inputMode="text"
+              placeholder="10 or 8-10"
               value={exercise.reps}
               onChange={(e) => update('reps', e.target.value)}
             />

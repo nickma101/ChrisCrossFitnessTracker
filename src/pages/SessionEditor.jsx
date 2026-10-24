@@ -5,7 +5,14 @@ import EmptyState from '../components/EmptyState.jsx'
 import Button from '../components/Button.jsx'
 import { usePlans } from '../context/TrainingPlansContext.jsx'
 import { useAppData } from '../context/AppDataContext.jsx'
-import { EXERCISE_GROUPS, INTENSITIES, isCardio, splitVariant, needsVariant } from '../data/exercises.js'
+import {
+  EXERCISE_GROUPS,
+  INTENSITIES,
+  isCardio,
+  splitVariant,
+  needsVariant,
+  hasDistance,
+} from '../data/exercises.js'
 import VariantPicker from '../components/VariantPicker.jsx'
 import { makeId } from '../lib/storage.js'
 import styles from './SessionEditor.module.css'
@@ -16,7 +23,7 @@ function blankSet() {
 
 function makeEntry(name) {
   if (isCardio(name)) {
-    return { id: makeId(), name, type: 'cardio', minutes: '', intensity: '', notes: '' }
+    return { id: makeId(), name, type: 'cardio', minutes: '', intensity: '', distance: '', notes: '' }
   }
   return {
     id: makeId(),
@@ -50,6 +57,7 @@ function toEditableEntries(entries) {
         type: 'cardio',
         minutes: e.minutes == null ? '' : String(e.minutes),
         intensity: e.intensity ?? '',
+        distance: e.distance == null ? '' : String(e.distance),
         notes: e.notes ?? '',
       }
     }
@@ -81,6 +89,7 @@ function planToEntries(plan) {
         type: 'cardio',
         minutes: '',
         intensity: ex.intensity ?? '',
+        distance: '',
         notes: ex.notes ?? '',
       }
     }
@@ -174,6 +183,7 @@ export default function SessionEditor() {
               type: 'cardio',
               minutes: e.minutes === '' ? null : Number(e.minutes),
               intensity: e.intensity || null,
+              distance: e.distance === '' || e.distance == null ? null : Number(e.distance),
               notes: (e.notes || '').trim(),
             }
           : {
@@ -320,6 +330,20 @@ export default function SessionEditor() {
                     onChange={(e) => updateCardio(entry.id, 'minutes', e.target.value)}
                   />
                 </label>
+                {hasDistance(entry.name) && (
+                  <label className={styles.cardioField}>
+                    <span className={styles.smallLabel}>Distance (km)</span>
+                    <input
+                      className={styles.setInput}
+                      type="number"
+                      inputMode="decimal"
+                      step="0.1"
+                      placeholder="5"
+                      value={entry.distance ?? ''}
+                      onChange={(e) => updateCardio(entry.id, 'distance', e.target.value)}
+                    />
+                  </label>
+                )}
                 <label className={styles.cardioField}>
                   <span className={styles.smallLabel}>Intensity</span>
                   <select

@@ -26,6 +26,7 @@ export function blankCardioEntry(name = '') {
     targetMinutes: null,
     minutes: '',
     intensity: '',
+    distance: '',
     notes: '',
     logged: false,
   }
@@ -48,6 +49,7 @@ export function entryFromPlanExercise(ex) {
       targetMinutes: ex.minutes ?? null,
       minutes: '',
       intensity: ex.intensity ?? '',
+      distance: '',
       notes: ex.notes ?? '',
       logged: false,
     }
@@ -94,6 +96,7 @@ export function commitEntries(log) {
           type: 'cardio',
           minutes: e.minutes === '' ? null : Number(e.minutes),
           intensity: e.intensity || null,
+          distance: e.distance === '' || e.distance == null ? null : Number(e.distance),
           notes: (e.notes || '').trim(),
         }
       }
