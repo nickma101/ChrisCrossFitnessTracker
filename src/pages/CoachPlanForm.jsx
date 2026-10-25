@@ -4,8 +4,7 @@ import PageHeader from '../components/PageHeader.jsx'
 import Button from '../components/Button.jsx'
 import ExerciseRow from '../components/ExerciseRow.jsx'
 import ScheduleField from '../components/ScheduleField.jsx'
-import { getAthlete } from '../data/coachAthletes.js'
-import { useAppData } from '../context/AppDataContext.jsx'
+import { createPlanForUser } from '../lib/coach.js'
 import { normalizeSchedule } from '../data/schedule.js'
 import { isCardio, needsVariant } from '../data/exercises.js'
 import { makeId } from '../lib/storage.js'
@@ -32,8 +31,7 @@ export default function CoachPlanForm() {
   const { athleteId } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
-  const { addCoachPlan } = useAppData()
-  const athlete = getAthlete(athleteId)
+  const athleteLabel = location.state?.label
   const prefill = location.state?.prefill
 
   const [name, setName] = useState(prefill?.name ?? '')
@@ -41,6 +39,8 @@ export default function CoachPlanForm() {
     prefill?.exercises?.length ? toEditable(prefill.exercises) : [blankExercise()],
   )
   const [schedule, setSchedule] = useState(() => normalizeSchedule(null))
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
 
   const addExercise = () => setExercises((prev) => [...prev, blankExercise()])
   const updateExercise = (exId, next) =>
@@ -55,7 +55,7 @@ export default function CoachPlanForm() {
   const missingVariant = exercises.some((e) => e.name.trim() && needsVariant(e.name))
   const canSave = name.trim().length > 0 && namedCount > 0 && !missingVariant
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const cleaned = exercises
       .filter((e) => e.name.trim())
       .map((e) =>
@@ -77,20 +77,23 @@ export default function CoachPlanForm() {
               notes: e.notes.trim(),
             },
       )
-    addCoachPlan(athleteId, {
-      name: name.trim(),
-      exercises: cleaned,
-      schedule,
-    })
-    navigate(`/coach/${athleteId}`)
+    setSaving(true)
+    setSaveError('')
+    try {
+      await createPlanForUser(athleteId, { name: name.trim(), exercises: cleaned, schedule })
+      navigate(`/coach/${athleteId}`, { state: { label: athleteLabel } })
+    } catch (err) {
+      setSaveError(err.message ?? 'Could not save the plan.')
+      setSaving(false)
+    }
   }
 
   return (
     <div>
       <PageHeader
         icon="🧑‍🏫"
-        title="Custom Plan"
-        subtitle={athlete ? `For ${athlete.name}` : 'For your athlete'}
+        title="Training Plan"
+        subtitle={athleteLabel ? `For ${athleteLabel}` : 'For your athlete'}
       />
 
       <label className={styles.nameField}>
@@ -123,15 +126,18 @@ export default function CoachPlanForm() {
         ＋ Add exercise
       </Button>
 
+      {saveError && <p className={styles.saveError}>{saveError}</p>}
+
       <div className={styles.actions}>
         <Button
           variant="ghost"
-          onClick={() => navigate(`/coach/${athleteId}`)}
+          onClick={() => navigate(`/coach/${athleteId}`, { state: { label: athleteLabel } })}
+          disabled={saving}
         >
           Cancel
         </Button>
-        <Button onClick={handleSave} disabled={!canSave}>
-          Save plan
+        <Button onClick={handleSave} disabled={!canSave || saving}>
+          {saving ? 'Saving…' : 'Save plan'}
         </Button>
       </div>
     </div>

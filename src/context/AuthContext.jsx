@@ -86,9 +86,14 @@ export function AuthProvider({ children }) {
     return res
   }
 
-  const signUpWithPassword = async (email, password) => {
+  const signUpWithPassword = async (email, password, username) => {
     if (DEV_MODE) return devSignIn(email)
-    const res = await supabase.auth.signUp({ email, password })
+    const res = await supabase.auth.signUp({
+      email,
+      password,
+      // Stored in user metadata; a DB trigger copies it to the profiles table.
+      options: { data: { username: (username || '').trim() } },
+    })
     // A session only exists immediately when email confirmation is off;
     // otherwise the sign-in is logged when the user later signs in.
     if (!res.error && res.data?.session) await logAuthEvent('sign_in')
@@ -101,7 +106,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem(PENDING_SIGNIN_KEY, '1')
     const res = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: window.location.origin + window.location.pathname },
+      options: { redirectTo: window.location.origin },
     })
     if (res.error) localStorage.removeItem(PENDING_SIGNIN_KEY)
     return res

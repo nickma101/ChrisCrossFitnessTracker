@@ -15,6 +15,7 @@ export default function Login() {
 
   const [mode, setMode] = useState('signin') // 'signin' | 'signup'
   const [email, setEmail] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
@@ -35,8 +36,10 @@ export default function Login() {
     }
 
     setBusy(true)
-    const fn = mode === 'signin' ? signInWithPassword : signUpWithPassword
-    const { data, error: err } = await fn(email.trim(), password)
+    const { data, error: err } =
+      mode === 'signin'
+        ? await signInWithPassword(email.trim(), password)
+        : await signUpWithPassword(email.trim(), password, username)
     setBusy(false)
 
     if (err) {
@@ -95,6 +98,20 @@ export default function Login() {
       </div>
 
       <form className={styles.form} onSubmit={handleSubmit}>
+        {mode === 'signup' && (
+          <label className={styles.field}>
+            <span className={styles.label}>Username</span>
+            <input
+              className={styles.input}
+              type="text"
+              autoComplete="username"
+              required
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="e.g. chris_c"
+            />
+          </label>
+        )}
         <label className={styles.field}>
           <span className={styles.label}>Email</span>
           <input
@@ -159,6 +176,7 @@ export default function Login() {
             setError('')
             setNotice('')
             setConfirmPassword('')
+            setUsername('')
           }}
         >
           {mode === 'signin' ? 'Sign up' : 'Sign in'}

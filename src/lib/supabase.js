@@ -19,6 +19,16 @@ function looksConfigured(u, k) {
 
 export const isSupabaseConfigured = looksConfigured(url, anonKey)
 
+// PKCE flow returns the OAuth result as a `?code=` query param instead of a
+// URL hash fragment, which is what a HashRouter SPA needs (a hash-based token
+// would collide with client-side routing and break Google sign-in).
 export const supabase = isSupabaseConfigured
-  ? createClient(url, anonKey)
+  ? createClient(url, anonKey, {
+      auth: {
+        flowType: 'pkce',
+        detectSessionInUrl: true,
+        persistSession: true,
+        autoRefreshToken: true,
+      },
+    })
   : null
