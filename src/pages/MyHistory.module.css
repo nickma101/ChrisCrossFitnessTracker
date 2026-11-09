@@ -34,7 +34,8 @@
 }
 
 .met,
-.missed {
+.missed,
+.progress {
   font-size: 1.5rem;
   line-height: 1;
 }
@@ -43,6 +44,9 @@
 }
 .missed {
   color: #f87171;
+}
+.progress {
+  color: #f59e0b;
 }
 
 .weekLabel {

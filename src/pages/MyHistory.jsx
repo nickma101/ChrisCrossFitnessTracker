@@ -88,9 +88,13 @@ export default function MyHistory() {
             <div className={styles.weekRow}>
               {weeks.map((w) => (
                 <div key={w.key} className={styles.weekCell}>
-                  <span className={w.met ? styles.met : styles.missed}>
-                    {w.met ? '✓' : '✗'}
-                  </span>
+                  {w.met ? (
+                    <span className={styles.met}>✓</span>
+                  ) : w.current ? (
+                    <span className={styles.progress}>⏳</span>
+                  ) : (
+                    <span className={styles.missed}>✗</span>
+                  )}
                   <span className={styles.weekLabel}>{w.label}</span>
                   {w.current && <span className={styles.now}>now</span>}
                 </div>
