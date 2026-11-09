@@ -30,6 +30,30 @@ export default function MyProgress() {
     [sessions],
   )
 
+  // Past 5 weeks (oldest → newest, ending with the current week): whether the
+  // weekly workout goal was reached.
+  const weeks = useMemo(() => {
+    const goal = goals.weeklyWorkoutGoal
+    const thisMonday = new Date(startOfWeek())
+    const out = []
+    for (let i = 4; i >= 0; i--) {
+      const start = new Date(thisMonday)
+      start.setDate(start.getDate() - i * 7)
+      const end = new Date(start)
+      end.setDate(end.getDate() + 7)
+      const count = sessions.filter(
+        (s) => s.performedAt >= start.getTime() && s.performedAt < end.getTime(),
+      ).length
+      out.push({
+        key: start.getTime(),
+        label: start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+        met: count >= goal,
+        current: i === 0,
+      })
+    }
+    return out
+  }, [sessions, goals])
+
   // The 3 most recently performed exercises, variants collapsed to their base.
   const recentExercises = useMemo(() => {
     const seen = new Set()
@@ -86,6 +110,29 @@ export default function MyProgress() {
             : `${goal - thisWeek} more to hit your weekly goal.`}
         </p>
       </section>
+
+      {sessions.length > 0 && (
+        <section className={styles.weeks}>
+          <h2 className={styles.weeksTitle}>
+            Last 5 weeks · goal {goals.weeklyWorkoutGoal}/week
+          </h2>
+          <div className={styles.weekRow}>
+            {weeks.map((w) => (
+              <div key={w.key} className={styles.weekCell}>
+                {w.met ? (
+                  <span className={styles.met}>✓</span>
+                ) : w.current ? (
+                  <span className={styles.progress}>⏳</span>
+                ) : (
+                  <span className={styles.missed}>✗</span>
+                )}
+                <span className={styles.weekLabel}>{w.label}</span>
+                {w.current && <span className={styles.now}>now</span>}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {sessions.length > 0 && (
         <section className={styles.summary}>

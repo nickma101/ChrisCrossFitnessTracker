@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
 import EmptyState from '../components/EmptyState.jsx'
@@ -15,43 +14,9 @@ function formatDate(ms) {
   })
 }
 
-// Monday 00:00 of the week containing `now`.
-function startOfWeek(now = new Date()) {
-  const d = new Date(now)
-  const day = (d.getDay() + 6) % 7
-  d.setHours(0, 0, 0, 0)
-  d.setDate(d.getDate() - day)
-  return d
-}
-
 export default function MyHistory() {
   const navigate = useNavigate()
-  const { sessions, sessionsLoading, removeSession, goals } = useAppData()
-
-  // Past 5 weeks (oldest → newest, ending with the current week): whether the
-  // weekly workout goal was reached.
-  const weeks = useMemo(() => {
-    const goal = goals.weeklyWorkoutGoal
-    const thisMonday = startOfWeek()
-    const out = []
-    for (let i = 4; i >= 0; i--) {
-      const start = new Date(thisMonday)
-      start.setDate(start.getDate() - i * 7)
-      const end = new Date(start)
-      end.setDate(end.getDate() + 7)
-      const count = sessions.filter(
-        (s) => s.performedAt >= start.getTime() && s.performedAt < end.getTime(),
-      ).length
-      out.push({
-        key: start.getTime(),
-        label: start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
-        count,
-        met: count >= goal,
-        current: i === 0,
-      })
-    }
-    return out
-  }, [sessions, goals])
+  const { sessions, sessionsLoading, removeSession } = useAppData()
 
   const handleDelete = (e, session) => {
     e.stopPropagation()
@@ -80,30 +45,8 @@ export default function MyHistory() {
           message="No workouts logged yet. Finish a workout, or log a past one with the button above."
         />
       ) : (
-        <>
-          <section className={styles.weeks}>
-            <h2 className={styles.weeksTitle}>
-              Last 5 weeks · goal {goals.weeklyWorkoutGoal}/week
-            </h2>
-            <div className={styles.weekRow}>
-              {weeks.map((w) => (
-                <div key={w.key} className={styles.weekCell}>
-                  {w.met ? (
-                    <span className={styles.met}>✓</span>
-                  ) : w.current ? (
-                    <span className={styles.progress}>⏳</span>
-                  ) : (
-                    <span className={styles.missed}>✗</span>
-                  )}
-                  <span className={styles.weekLabel}>{w.label}</span>
-                  {w.current && <span className={styles.now}>now</span>}
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <div className={styles.list}>
-            {sessions.map((s) => {
+        <div className={styles.list}>
+          {sessions.map((s) => {
             const exercises = (s.entries ?? []).map((e) => e.exerciseName)
             const setCount = (s.entries ?? []).reduce(
               (n, e) => n + (e.sets?.length ?? 0),
@@ -143,8 +86,7 @@ export default function MyHistory() {
               </div>
             )
           })}
-          </div>
-        </>
+        </div>
       )}
     </div>
   )
