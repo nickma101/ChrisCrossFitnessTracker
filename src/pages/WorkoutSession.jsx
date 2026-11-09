@@ -100,6 +100,21 @@ export default function WorkoutSession() {
     setLog((log) =>
       log.map((e) => (e.id === id ? { ...e, sets: e.sets.filter((_, j) => j !== i) } : e)),
     )
+  // Copy the most recent filled set and add it already logged — no re-typing.
+  const repeatLastSet = (id) =>
+    setLog((log) =>
+      log.map((e) => {
+        if (e.id !== id) return e
+        const source =
+          [...e.sets].reverse().find((s) => s.reps !== '' || s.weight !== '') ||
+          e.sets[e.sets.length - 1]
+        if (!source) return e
+        return {
+          ...e,
+          sets: [...e.sets, { reps: source.reps, weight: source.weight, logged: true }],
+        }
+      }),
+    )
 
   // cardio helpers
   const updateCardio = (id, field, val) =>
@@ -320,9 +335,18 @@ export default function WorkoutSession() {
                     </button>
                   </div>
                 ))}
-                <button type="button" className={styles.addSet} onClick={() => addSet(entry.id)}>
-                  ＋ Add set
-                </button>
+                <div className={styles.setBtns}>
+                  <button type="button" className={styles.addSet} onClick={() => addSet(entry.id)}>
+                    ＋ Add set
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.addSet}
+                    onClick={() => repeatLastSet(entry.id)}
+                  >
+                    ⟳ Repeat last
+                  </button>
+                </div>
               </>
             )}
 

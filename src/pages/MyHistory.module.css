@@ -3,6 +3,61 @@
   margin-bottom: 20px;
 }
 
+.weeks {
+  padding: 16px;
+  margin-bottom: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.weeksTitle {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.weekRow {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.weekCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.met,
+.missed {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.met {
+  color: #34d399;
+}
+.missed {
+  color: #f87171;
+}
+
+.weekLabel {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.now {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
 .summary {
   display: grid;
   grid-template-columns: 1fr 1fr;
