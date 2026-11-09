@@ -136,6 +136,21 @@
   font-size: 0.88rem;
 }
 
+.forgotBtn {
+  margin: 14px auto 0;
+  display: block;
+  background: none;
+  border: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0;
+}
+.forgotBtn:hover {
+  text-decoration: underline;
+}
+
 .switch {
   margin-top: 24px;
   text-align: center;

@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import RequireAuth from './components/RequireAuth.jsx'
+import PasswordRecoveryGate from './components/PasswordRecoveryGate.jsx'
 import RequireUsername from './components/RequireUsername.jsx'
 import RequireAdmin from './components/RequireAdmin.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
@@ -30,6 +31,7 @@ export default function App() {
           path="/*"
           element={
             <RequireAuth>
+              <PasswordRecoveryGate>
               <RequireUsername>
               <TrainingPlansProvider>
                 <AppDataProvider>
@@ -83,6 +85,7 @@ export default function App() {
                 </AppDataProvider>
               </TrainingPlansProvider>
               </RequireUsername>
+              </PasswordRecoveryGate>
             </RequireAuth>
           }
         />

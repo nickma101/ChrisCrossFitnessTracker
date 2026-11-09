@@ -44,6 +44,8 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(!DEV_MODE)
   const [profile, setProfile] = useState(null)
   const [profileLoading, setProfileLoading] = useState(false)
+  // True after returning from a password-reset email, until a new one is set.
+  const [recovery, setRecovery] = useState(false)
 
   const fetchProfile = useCallback(async (uid) => {
     if (!isSupabaseConfigured || !uid) {
@@ -89,9 +91,11 @@ export function AuthProvider({ children }) {
       }
     })
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null)
       setLoading(false)
+      // Arriving from a reset email: show the "set new password" screen.
+      if (event === 'PASSWORD_RECOVERY') setRecovery(true)
     })
 
     return () => sub.subscription.unsubscribe()
@@ -150,6 +154,25 @@ export function AuthProvider({ children }) {
     return supabase.auth.signOut()
   }
 
+  // Email a password-reset link. The link returns to the app and triggers the
+  // PASSWORD_RECOVERY event, which shows the set-new-password screen.
+  const requestPasswordReset = async (email) => {
+    if (DEV_MODE) {
+      return { error: { message: 'Password reset needs the connected backend (not dev mode).' } }
+    }
+    return supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: window.location.origin,
+    })
+  }
+
+  // Set a new password for the currently-authenticated (recovery) session.
+  const updatePassword = async (newPassword) => {
+    if (DEV_MODE) return { error: null }
+    const res = await supabase.auth.updateUser({ password: newPassword })
+    if (!res.error) setRecovery(false)
+    return res
+  }
+
   // Is a username free to use? (>= 3 chars and not taken, case-insensitive.)
   const isUsernameAvailable = async (name) => {
     if (DEV_MODE) return true
@@ -183,6 +206,7 @@ export function AuthProvider({ children }) {
     loading,
     profile,
     profileLoading,
+    recovery,
     isConfigured: isSupabaseConfigured,
     isDevMode: DEV_MODE,
     isAdmin: isAdminEmail(user?.email),
@@ -192,6 +216,8 @@ export function AuthProvider({ children }) {
     signOut,
     isUsernameAvailable,
     updateUsername,
+    requestPasswordReset,
+    updatePassword,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

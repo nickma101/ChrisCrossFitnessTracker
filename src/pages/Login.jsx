@@ -12,9 +12,10 @@ export default function Login() {
     signUpWithPassword,
     signInWithGoogle,
     isUsernameAvailable,
+    requestPasswordReset,
   } = useAuth()
 
-  const [mode, setMode] = useState('signin') // 'signin' | 'signup'
+  const [mode, setMode] = useState('signin') // 'signin' | 'signup' | 'forgot'
   const [email, setEmail] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -30,6 +31,15 @@ export default function Login() {
     e.preventDefault()
     setError('')
     setNotice('')
+
+    if (mode === 'forgot') {
+      setBusy(true)
+      const { error: err } = await requestPasswordReset(email.trim())
+      setBusy(false)
+      if (err) setError(err.message)
+      else setNotice('If that email has an account, a reset link is on its way.')
+      return
+    }
 
     if (mode === 'signin') {
       setBusy(true)
@@ -89,12 +99,18 @@ export default function Login() {
         <span className={styles.brandName}>ChrisCross</span>
       </div>
       <h1 className={styles.title}>
-        {mode === 'signin' ? 'Welcome back' : 'Create your account'}
+        {mode === 'signin'
+          ? 'Welcome back'
+          : mode === 'signup'
+            ? 'Create your account'
+            : 'Reset your password'}
       </h1>
       <p className={styles.subtitle}>
         {mode === 'signin'
           ? 'Sign in to track your training.'
-          : 'Sign up to start tracking your training.'}
+          : mode === 'signup'
+            ? 'Sign up to start tracking your training.'
+            : 'Enter your email and we’ll send you a reset link.'}
       </p>
 
       {isDevMode && (
@@ -106,19 +122,23 @@ export default function Login() {
         </div>
       )}
 
-      <Button
-        variant="secondary"
-        className={styles.googleBtn}
-        onClick={handleGoogle}
-        disabled={busy}
-      >
-        <span className={styles.googleG} aria-hidden="true">G</span>
-        {isDevMode ? 'Continue as developer' : 'Continue with Google'}
-      </Button>
+      {mode !== 'forgot' && (
+        <>
+          <Button
+            variant="secondary"
+            className={styles.googleBtn}
+            onClick={handleGoogle}
+            disabled={busy}
+          >
+            <span className={styles.googleG} aria-hidden="true">G</span>
+            {isDevMode ? 'Continue as developer' : 'Continue with Google'}
+          </Button>
 
-      <div className={styles.divider}>
-        <span>or</span>
-      </div>
+          <div className={styles.divider}>
+            <span>or</span>
+          </div>
+        </>
+      )}
 
       <form className={styles.form} onSubmit={handleSubmit}>
         {mode === 'signup' && (
@@ -147,19 +167,21 @@ export default function Login() {
             placeholder="you@example.com"
           />
         </label>
-        <label className={styles.field}>
-          <span className={styles.label}>Password</span>
-          <input
-            className={styles.input}
-            type="password"
-            autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-            required
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-          />
-        </label>
+        {mode !== 'forgot' && (
+          <label className={styles.field}>
+            <span className={styles.label}>Password</span>
+            <input
+              className={styles.input}
+              type="password"
+              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+            />
+          </label>
+        )}
 
         {mode === 'signup' && (
           <label className={styles.field}>
@@ -185,25 +207,57 @@ export default function Login() {
             ? 'Please wait…'
             : mode === 'signin'
               ? 'Sign in'
-              : 'Sign up'}
+              : mode === 'signup'
+                ? 'Sign up'
+                : 'Send reset link'}
         </Button>
       </form>
 
-      <p className={styles.switch}>
-        {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
+      {mode === 'signin' && (
         <button
           type="button"
-          className={styles.switchBtn}
+          className={styles.forgotBtn}
           onClick={() => {
-            setMode(mode === 'signin' ? 'signup' : 'signin')
+            setMode('forgot')
             setError('')
             setNotice('')
-            setConfirmPassword('')
-            setUsername('')
           }}
         >
-          {mode === 'signin' ? 'Sign up' : 'Sign in'}
+          Forgot password?
         </button>
+      )}
+
+      <p className={styles.switch}>
+        {mode === 'forgot' ? (
+          <button
+            type="button"
+            className={styles.switchBtn}
+            onClick={() => {
+              setMode('signin')
+              setError('')
+              setNotice('')
+            }}
+          >
+            Back to sign in
+          </button>
+        ) : (
+          <>
+            {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
+            <button
+              type="button"
+              className={styles.switchBtn}
+              onClick={() => {
+                setMode(mode === 'signin' ? 'signup' : 'signin')
+                setError('')
+                setNotice('')
+                setConfirmPassword('')
+                setUsername('')
+              }}
+            >
+              {mode === 'signin' ? 'Sign up' : 'Sign in'}
+            </button>
+          </>
+        )}
       </p>
     </div>
   )
