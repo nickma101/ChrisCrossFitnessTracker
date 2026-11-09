@@ -206,6 +206,32 @@ export const EXERCISE_VARIANTS = {
   'Hollow Hold': ['Bodyweight', 'Weighted'],
 }
 
+// Legacy exercise names → current catalog names. Lets previously-logged
+// workouts/plans resolve to the new exercises without rewriting stored data.
+export const LEGACY_ALIASES = {
+  'Bench Press (bar)': 'Bench Press (Barbell)',
+  'Bench Press (Bar)': 'Bench Press (Barbell)',
+  'Bench Press (free weights)': 'Bench Press (Dumbbells)',
+  'Bench Press (Free weights)': 'Bench Press (Dumbbells)',
+  'Bench Press (Machine)': 'Bench Press (Smith Machine)',
+  'Leg Press (2 legs)': 'Leg Press',
+  'Leg Press (1 leg)': 'Leg Press Single Leg',
+  'Leg Curls': 'Leg Curl',
+  'Bicep Curl': 'Biceps Curl Standing',
+  Fly: 'Chest Fly',
+  'Shoulder Press (seated)': 'Seated Shoulder Press',
+  'Shoulder Press (standing)': 'Standing Shoulder Press',
+  'Upside down KB Press': 'Upside Down Kettlebell Press',
+  'Push-Up': 'Push-ups',
+  'Landmine Press': 'Standing Landmine Press',
+  'Lateral Raises': 'Standing Lateral Raises',
+}
+
+// Resolve a possibly-legacy name to the current catalog name.
+export function canonicalName(name) {
+  return LEGACY_ALIASES[name] ?? name
+}
+
 // The variants for a base exercise name, or null if it has none.
 export function getVariants(baseName) {
   return EXERCISE_VARIANTS[baseName] ?? null
@@ -216,15 +242,17 @@ export function effectiveName(baseName, variant) {
   return variant ? `${baseName} (${variant})` : baseName
 }
 
-// Split a stored name back into { base, variant } for the editors.
+// Split a stored name back into { base, variant } for the editors. Legacy
+// names are resolved to current ones first (e.g. "Leg Press (2 legs)").
 export function splitVariant(fullName) {
-  if (!fullName) return { base: '', variant: '' }
+  const name = canonicalName(fullName)
+  if (!name) return { base: '', variant: '' }
   for (const [base, variants] of Object.entries(EXERCISE_VARIANTS)) {
     for (const v of variants) {
-      if (fullName === `${base} (${v})`) return { base, variant: v }
+      if (name === `${base} (${v})`) return { base, variant: v }
     }
   }
-  return { base: fullName, variant: '' }
+  return { base: name, variant: '' }
 }
 
 // True when an exercise has variants but none has been chosen yet.

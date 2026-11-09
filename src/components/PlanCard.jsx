@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import ScheduleBadge from './ScheduleBadge.jsx'
+import { canonicalName } from '../data/exercises.js'
 import styles from './PlanCard.module.css'
 
 export default function PlanCard({ plan, onDelete }) {
@@ -16,7 +17,7 @@ export default function PlanCard({ plan, onDelete }) {
         </div>
         {count > 0 && (
           <p className={styles.preview}>
-            {plan.exercises.map((e) => e.name).join(' · ')}
+            {plan.exercises.map((e) => canonicalName(e.name)).join(' · ')}
           </p>
         )}
         <ScheduleBadge schedule={plan.schedule} />

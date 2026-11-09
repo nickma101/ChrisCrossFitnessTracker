@@ -1,5 +1,5 @@
 import { makeId } from './storage.js'
-import { isCardio } from '../data/exercises.js'
+import { isCardio, canonicalName, needsVariant } from '../data/exercises.js'
 
 // A workout "draft" is the in-progress workout held in ActiveWorkoutContext.
 // Entries are either strength (sets with reps/weight + a per-set `logged`
@@ -40,11 +40,12 @@ export function blankEntry(name = '') {
 // Build a draft entry from a plan exercise (carrying targets + notes across).
 // The entry id is the plan exercise's id, so notes can be synced back later.
 export function entryFromPlanExercise(ex) {
-  const type = ex.type || (isCardio(ex.name) ? 'cardio' : 'strength')
+  const name = canonicalName(ex.name)
+  const type = ex.type || (isCardio(name) ? 'cardio' : 'strength')
   if (type === 'cardio') {
     return {
       id: ex.id ?? makeId(),
-      name: ex.name,
+      name,
       type: 'cardio',
       targetMinutes: ex.minutes ?? null,
       minutes: '',
@@ -57,11 +58,13 @@ export function entryFromPlanExercise(ex) {
   const count = ex.sets && ex.sets > 0 ? ex.sets : 1
   return {
     id: ex.id ?? makeId(),
-    name: ex.name,
+    name,
     type: 'strength',
     targetSets: ex.sets ?? null,
     targetReps: ex.reps ?? null,
     notes: ex.notes ?? '',
+    // Legacy plan exercises without a (now-required) variant aren't forced to pick one.
+    variantOptional: needsVariant(name),
     sets: Array.from({ length: count }, () => ({ reps: '', weight: '', logged: false })),
   }
 }

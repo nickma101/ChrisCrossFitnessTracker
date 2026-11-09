@@ -6,7 +6,7 @@ import ExerciseRow from '../components/ExerciseRow.jsx'
 import ScheduleField from '../components/ScheduleField.jsx'
 import { usePlans } from '../context/TrainingPlansContext.jsx'
 import { normalizeSchedule } from '../data/schedule.js'
-import { isCardio, needsVariant } from '../data/exercises.js'
+import { isCardio, needsVariant, canonicalName } from '../data/exercises.js'
 import { makeId } from '../lib/storage.js'
 import styles from './PlanForm.module.css'
 
@@ -17,15 +17,20 @@ function blankExercise() {
 // Normalizes exercises coming from an existing plan or an Excel import into
 // the editable string-field form the inputs expect.
 function toEditable(exercises) {
-  return exercises.map((e) => ({
-    id: e.id ?? makeId(),
-    name: e.name ?? '',
-    sets: e.sets == null ? '' : String(e.sets),
-    reps: e.reps == null ? '' : String(e.reps),
-    minutes: e.minutes == null ? '' : String(e.minutes),
-    intensity: e.intensity ?? '',
-    notes: e.notes ?? '',
-  }))
+  return exercises.map((e) => {
+    const name = canonicalName(e.name ?? '')
+    return {
+      id: e.id ?? makeId(),
+      name,
+      sets: e.sets == null ? '' : String(e.sets),
+      reps: e.reps == null ? '' : String(e.reps),
+      minutes: e.minutes == null ? '' : String(e.minutes),
+      intensity: e.intensity ?? '',
+      notes: e.notes ?? '',
+      // Legacy exercises without a (now-required) variant aren't forced to pick one.
+      variantOptional: needsVariant(name),
+    }
+  })
 }
 
 export default function PlanForm() {
@@ -59,7 +64,9 @@ export default function PlanForm() {
     () => exercises.filter((e) => e.name.trim()).length,
     [exercises],
   )
-  const missingVariant = exercises.some((e) => e.name.trim() && needsVariant(e.name))
+  const missingVariant = exercises.some(
+    (e) => e.name.trim() && needsVariant(e.name) && !e.variantOptional,
+  )
   const canSave = name.trim().length > 0 && namedCount > 0 && !missingVariant
 
   const [saving, setSaving] = useState(false)

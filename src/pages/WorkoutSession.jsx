@@ -149,7 +149,7 @@ export default function WorkoutSession() {
     const unmet = active.log.some((e) => {
       const willCommit =
         e.type === 'cardio' ? e.logged && e.minutes !== '' : e.sets.some((s) => s.logged)
-      return willCommit && needsVariant(e.name)
+      return willCommit && needsVariant(e.name) && !e.variantOptional
     })
     if (unmet) {
       window.alert('Pick a type for each exercise (e.g. Bar / Free weights / Machine) before finishing.')

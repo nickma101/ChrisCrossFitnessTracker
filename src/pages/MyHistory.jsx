@@ -3,6 +3,7 @@ import PageHeader from '../components/PageHeader.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import Button from '../components/Button.jsx'
 import { useAppData } from '../context/AppDataContext.jsx'
+import { canonicalName } from '../data/exercises.js'
 import styles from './MyHistory.module.css'
 
 function formatDate(ms) {
@@ -47,7 +48,7 @@ export default function MyHistory() {
       ) : (
         <div className={styles.list}>
           {sessions.map((s) => {
-            const exercises = (s.entries ?? []).map((e) => e.exerciseName)
+            const exercises = (s.entries ?? []).map((e) => canonicalName(e.exerciseName))
             const setCount = (s.entries ?? []).reduce(
               (n, e) => n + (e.sets?.length ?? 0),
               0,

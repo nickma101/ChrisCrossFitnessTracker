@@ -12,6 +12,7 @@ import {
   splitVariant,
   needsVariant,
   hasDistance,
+  canonicalName,
 } from '../data/exercises.js'
 import VariantPicker from '../components/VariantPicker.jsx'
 import { makeId } from '../lib/storage.js'
@@ -50,10 +51,11 @@ function inputToMs(str) {
 
 function toEditableEntries(entries) {
   return (entries ?? []).map((e) => {
+    const name = canonicalName(e.exerciseName ?? '')
     if (e.type === 'cardio') {
       return {
         id: makeId(),
-        name: e.exerciseName ?? '',
+        name,
         type: 'cardio',
         minutes: e.minutes == null ? '' : String(e.minutes),
         intensity: e.intensity ?? '',
@@ -63,11 +65,13 @@ function toEditableEntries(entries) {
     }
     return {
       id: makeId(),
-      name: e.exerciseName ?? '',
+      name,
       type: 'strength',
       targetSets: e.targetSets ?? null,
       targetReps: e.targetReps ?? null,
       notes: e.notes ?? '',
+      // Legacy entries without a (now-required) variant aren't forced to pick one.
+      variantOptional: needsVariant(name),
       sets:
         e.sets && e.sets.length
           ? e.sets.map((s) => ({
@@ -168,7 +172,7 @@ export default function SessionEditor() {
   const canSave = useMemo(
     () =>
       entries.some((e) => e.name.trim()) &&
-      !entries.some((e) => e.name.trim() && needsVariant(e.name)) &&
+      !entries.some((e) => e.name.trim() && needsVariant(e.name) && !e.variantOptional) &&
       Boolean(dateStr),
     [entries, dateStr],
   )

@@ -1,3 +1,5 @@
+import { canonicalName } from '../data/exercises.js'
+
 // Statistics computed over a time window of logged sessions.
 
 // Previous whole calendar month, e.g. in August this returns all of July.
@@ -16,7 +18,7 @@ export function past30Range(now = new Date()) {
 function maxWeightFor(session, exerciseName) {
   let max = null
   for (const e of session.entries ?? []) {
-    if (e.exerciseName !== exerciseName) continue
+    if (canonicalName(e.exerciseName) !== exerciseName) continue
     for (const s of e.sets ?? []) {
       if (s.weight != null && (max == null || s.weight > max)) max = s.weight
     }
@@ -24,9 +26,9 @@ function maxWeightFor(session, exerciseName) {
   return max
 }
 
-// All distinct exercise names performed in a session.
+// All distinct exercise names performed in a session (legacy names merged).
 function exercisesIn(session) {
-  return [...new Set((session.entries ?? []).map((e) => e.exerciseName))]
+  return [...new Set((session.entries ?? []).map((e) => canonicalName(e.exerciseName)))]
 }
 
 export function computeStats(sessions, range) {

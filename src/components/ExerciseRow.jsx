@@ -4,6 +4,8 @@ import styles from './ExerciseRow.module.css'
 
 export default function ExerciseRow({ index, exercise, onChange, onRemove }) {
   const update = (field, value) => onChange({ ...exercise, [field]: value })
+  // Changing the exercise clears the "legacy, variant optional" leniency.
+  const changeName = (name) => onChange({ ...exercise, name, variantOptional: false })
   const base = splitVariant(exercise.name).base
   const cardio = isCardio(base)
 
@@ -14,7 +16,7 @@ export default function ExerciseRow({ index, exercise, onChange, onRemove }) {
         <select
           className={styles.select}
           value={base}
-          onChange={(e) => update('name', e.target.value)}
+          onChange={(e) => changeName(e.target.value)}
           aria-label="Exercise"
         >
           <option value="">Choose an exercise…</option>
@@ -38,7 +40,7 @@ export default function ExerciseRow({ index, exercise, onChange, onRemove }) {
         </button>
       </div>
 
-      <VariantPicker name={exercise.name} onChange={(full) => update('name', full)} />
+      <VariantPicker name={exercise.name} onChange={(full) => changeName(full)} />
 
       {cardio ? (
         <div className={styles.fields}>
