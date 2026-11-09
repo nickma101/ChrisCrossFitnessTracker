@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { supabase, isSupabaseConfigured } from '../lib/supabase.js'
 import { isAdminEmail } from '../data/admins.js'
 
@@ -42,6 +42,33 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   // Only "load" a session when there's a real backend to ask.
   const [loading, setLoading] = useState(!DEV_MODE)
+  const [profile, setProfile] = useState(null)
+  const [profileLoading, setProfileLoading] = useState(false)
+
+  const fetchProfile = useCallback(async (uid) => {
+    if (!isSupabaseConfigured || !uid) {
+      setProfile(null)
+      return
+    }
+    setProfileLoading(true)
+    const { data } = await supabase
+      .from('profiles')
+      .select('id, username, email')
+      .eq('id', uid)
+      .maybeSingle()
+    setProfile(data ?? null)
+    setProfileLoading(false)
+  }, [])
+
+  // Load the signed-in user's profile (for username gating + display).
+  useEffect(() => {
+    if (DEV_MODE) return
+    if (user?.id) fetchProfile(user.id)
+    else {
+      setProfile(null)
+      setProfileLoading(false)
+    }
+  }, [user?.id, fetchProfile])
 
   useEffect(() => {
     if (DEV_MODE) {
@@ -123,9 +150,39 @@ export function AuthProvider({ children }) {
     return supabase.auth.signOut()
   }
 
+  // Is a username free to use? (>= 3 chars and not taken, case-insensitive.)
+  const isUsernameAvailable = async (name) => {
+    if (DEV_MODE) return true
+    const { data, error } = await supabase.rpc('username_available', { name })
+    if (error) throw error
+    return Boolean(data)
+  }
+
+  // Set the signed-in user's username (used by the set-username gate).
+  const updateUsername = async (name) => {
+    const trimmed = (name || '').trim()
+    if (DEV_MODE) return { error: null }
+    try {
+      if (!(await isUsernameAvailable(trimmed))) {
+        return { error: { message: 'That username is taken or too short.' } }
+      }
+    } catch (err) {
+      return { error: err }
+    }
+    const { error } = await supabase
+      .from('profiles')
+      .update({ username: trimmed })
+      .eq('id', user.id)
+    if (error) return { error }
+    await fetchProfile(user.id)
+    return { error: null }
+  }
+
   const value = {
     user,
     loading,
+    profile,
+    profileLoading,
     isConfigured: isSupabaseConfigured,
     isDevMode: DEV_MODE,
     isAdmin: isAdminEmail(user?.email),
@@ -133,6 +190,8 @@ export function AuthProvider({ children }) {
     signUpWithPassword,
     signInWithGoogle,
     signOut,
+    isUsernameAvailable,
+    updateUsername,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

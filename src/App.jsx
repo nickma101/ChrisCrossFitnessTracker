@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import RequireAuth from './components/RequireAuth.jsx'
+import RequireUsername from './components/RequireUsername.jsx'
 import RequireAdmin from './components/RequireAdmin.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
@@ -29,6 +30,7 @@ export default function App() {
           path="/*"
           element={
             <RequireAuth>
+              <RequireUsername>
               <TrainingPlansProvider>
                 <AppDataProvider>
                   <ActiveWorkoutProvider>
@@ -80,6 +82,7 @@ export default function App() {
                   </ActiveWorkoutProvider>
                 </AppDataProvider>
               </TrainingPlansProvider>
+              </RequireUsername>
             </RequireAuth>
           }
         />

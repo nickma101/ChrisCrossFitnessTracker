@@ -11,6 +11,7 @@ export default function Login() {
     signInWithPassword,
     signUpWithPassword,
     signInWithGoogle,
+    isUsernameAvailable,
   } = useAuth()
 
   const [mode, setMode] = useState('signin') // 'signin' | 'signup'
@@ -30,24 +31,46 @@ export default function Login() {
     setError('')
     setNotice('')
 
-    if (mode === 'signup' && password !== confirmPassword) {
+    if (mode === 'signin') {
+      setBusy(true)
+      const { error: err } = await signInWithPassword(email.trim(), password)
+      setBusy(false)
+      if (err) setError(err.message)
+      return
+    }
+
+    // --- sign up: validate + enforce a unique username ---
+    const uname = username.trim()
+    if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(uname)) {
+      setError('Username must be 3–20 characters (letters, numbers, . _ -).')
+      return
+    }
+    if (password !== confirmPassword) {
       setError('Passwords do not match.')
       return
     }
 
     setBusy(true)
-    const { data, error: err } =
-      mode === 'signin'
-        ? await signInWithPassword(email.trim(), password)
-        : await signUpWithPassword(email.trim(), password, username)
-    setBusy(false)
+    try {
+      if (!(await isUsernameAvailable(uname))) {
+        setError('That username is already taken.')
+        setBusy(false)
+        return
+      }
+    } catch {
+      setError('Could not check username availability — please try again.')
+      setBusy(false)
+      return
+    }
 
+    const { data, error: err } = await signUpWithPassword(email.trim(), password, uname)
+    setBusy(false)
     if (err) {
       setError(err.message)
       return
     }
     // Sign-up with email confirmation returns a user but no session yet.
-    if (mode === 'signup' && !data.session) {
+    if (!data.session) {
       setNotice('Check your email to confirm your account, then sign in.')
       setMode('signin')
     }
