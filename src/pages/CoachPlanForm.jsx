@@ -8,6 +8,7 @@ import { createPlanForUser } from '../lib/coach.js'
 import { normalizeSchedule } from '../data/schedule.js'
 import { isCardio, needsVariant, canonicalName } from '../data/exercises.js'
 import { makeId } from '../lib/storage.js'
+import { parseNum } from '../lib/num.js'
 import styles from './PlanForm.module.css'
 
 function blankExercise() {
@@ -70,14 +71,14 @@ export default function CoachPlanForm() {
               id: e.id,
               name: e.name,
               type: 'cardio',
-              minutes: e.minutes === '' ? null : Number(e.minutes),
+              minutes: parseNum(e.minutes),
               intensity: e.intensity || null,
               notes: e.notes.trim(),
             }
           : {
               id: e.id,
               name: e.name,
-              sets: e.sets === '' ? null : Number(e.sets),
+              sets: parseNum(e.sets),
               // Reps may be a single number or a range like "8-10", so keep it as text.
               reps: e.reps.trim() === '' ? null : e.reps.trim(),
               notes: e.notes.trim(),

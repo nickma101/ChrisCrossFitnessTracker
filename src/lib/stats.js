@@ -1,4 +1,4 @@
-import { canonicalName } from '../data/exercises.js'
+import { canonicalName, splitVariant } from '../data/exercises.js'
 
 // Statistics computed over a time window of logged sessions.
 
@@ -29,6 +29,45 @@ function maxWeightFor(session, exerciseName) {
 // All distinct exercise names performed in a session (legacy names merged).
 function exercisesIn(session) {
   return [...new Set((session.entries ?? []).map((e) => canonicalName(e.exerciseName)))]
+}
+
+// The most recent previously-logged entry for an exercise, used to show a
+// "last time" hint while logging. Returns the heaviest set of that session for
+// strength ({ performedAt, weight, reps }), the effort for cardio
+// ({ performedAt, minutes, distance }), or null when it was never logged.
+function lastFromEntry(session, e) {
+  if (e.type === 'cardio') {
+    if (e.minutes == null && e.distance == null) return null
+    return { performedAt: session.performedAt, minutes: e.minutes ?? null, distance: e.distance ?? null }
+  }
+  const sets = e.sets ?? []
+  if (!sets.length) return null
+  let top = null
+  for (const st of sets) {
+    if (st.weight != null && (top == null || top.weight == null || st.weight > top.weight)) top = st
+  }
+  if (!top) top = sets[sets.length - 1]
+  if (top.weight == null && top.reps == null) return null
+  return { performedAt: session.performedAt, weight: top.weight ?? null, reps: top.reps ?? null }
+}
+
+export function lastLoggedFor(sessions, exerciseName) {
+  const sorted = [...(sessions ?? [])].sort((a, b) => b.performedAt - a.performedAt)
+  const target = canonicalName(exerciseName)
+  const targetBase = splitVariant(target).base
+  // Prefer the most recent log of the exact same variant; otherwise fall back
+  // to any log of the same base exercise (handles legacy, variant-less data).
+  const scan = (matches) => {
+    for (const s of sorted) {
+      for (const e of s.entries ?? []) {
+        if (!matches(canonicalName(e.exerciseName))) continue
+        const res = lastFromEntry(s, e)
+        if (res) return res
+      }
+    }
+    return null
+  }
+  return scan((c) => c === target) || scan((c) => splitVariant(c).base === targetBase)
 }
 
 export function computeStats(sessions, range) {

@@ -69,6 +69,12 @@
   color: var(--text-muted);
 }
 
+.lastTime {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
 .removeEx {
   flex-shrink: 0;
   width: 30px;

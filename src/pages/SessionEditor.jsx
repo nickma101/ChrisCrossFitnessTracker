@@ -16,6 +16,7 @@ import {
 } from '../data/exercises.js'
 import VariantPicker from '../components/VariantPicker.jsx'
 import { makeId } from '../lib/storage.js'
+import { parseNum } from '../lib/num.js'
 import styles from './SessionEditor.module.css'
 
 function blankSet() {
@@ -185,9 +186,9 @@ export default function SessionEditor() {
           ? {
               exerciseName: e.name,
               type: 'cardio',
-              minutes: e.minutes === '' ? null : Number(e.minutes),
+              minutes: parseNum(e.minutes),
               intensity: e.intensity || null,
-              distance: e.distance === '' || e.distance == null ? null : Number(e.distance),
+              distance: parseNum(e.distance),
               notes: (e.notes || '').trim(),
             }
           : {
@@ -198,8 +199,8 @@ export default function SessionEditor() {
               sets: e.sets
                 .filter((s) => s.reps !== '' || s.weight !== '')
                 .map((s) => ({
-                  reps: s.reps === '' ? null : Number(s.reps),
-                  weight: s.weight === '' ? null : Number(s.weight),
+                  reps: parseNum(s.reps),
+                  weight: parseNum(s.weight),
                 })),
             },
       )
@@ -339,9 +340,8 @@ export default function SessionEditor() {
                     <span className={styles.smallLabel}>Distance (km)</span>
                     <input
                       className={styles.setInput}
-                      type="number"
+                      type="text"
                       inputMode="decimal"
-                      step="0.1"
                       placeholder="5"
                       value={entry.distance ?? ''}
                       onChange={(e) => updateCardio(entry.id, 'distance', e.target.value)}
@@ -385,7 +385,7 @@ export default function SessionEditor() {
                     />
                     <input
                       className={styles.setInput}
-                      type="number"
+                      type="text"
                       inputMode="decimal"
                       placeholder="kg"
                       value={set.weight}

@@ -243,6 +243,13 @@
   font-weight: 600;
 }
 
+.rankItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .muted {
   color: var(--text-muted);
 }

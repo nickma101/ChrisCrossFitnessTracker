@@ -15,7 +15,24 @@ import {
 } from '../data/exercises.js'
 import VariantPicker from '../components/VariantPicker.jsx'
 import { blankStrengthEntry, blankEntry, loggedCount, commitEntries } from '../lib/workoutDraft.js'
+import { lastLoggedFor } from '../lib/stats.js'
 import styles from './WorkoutSession.module.css'
+
+const LAST_DATE = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' })
+
+// "Last time: 100 kg × 8 · 3 Dec" from a lastLoggedFor() result.
+function lastSummary(last) {
+  if (!last) return null
+  const when = ` · ${LAST_DATE.format(new Date(last.performedAt))}`
+  if (last.minutes != null || last.distance != null) {
+    const bits = []
+    if (last.minutes != null) bits.push(`${last.minutes} min`)
+    if (last.distance != null) bits.push(`${last.distance} km`)
+    return `Last time: ${bits.join(' · ')}${when}`
+  }
+  if (last.weight == null) return `Last time: ${last.reps} reps${when}`
+  return `Last time: ${last.weight} kg${last.reps != null ? ` × ${last.reps}` : ''}${when}`
+}
 
 function ExerciseSelect({ value, onChange }) {
   return (
@@ -42,7 +59,7 @@ function ExerciseSelect({ value, onChange }) {
 export default function WorkoutSession() {
   const navigate = useNavigate()
   const { active, patchWorkout, discardWorkout } = useActiveWorkout()
-  const { logSession } = useAppData()
+  const { logSession, sessions } = useAppData()
   const { getPlan, updatePlan } = usePlans()
   const [saving, setSaving] = useState(false)
 
@@ -203,6 +220,7 @@ export default function WorkoutSession() {
       <div className={styles.exercises}>
         {active.log.map((entry) => {
           const base = splitVariant(entry.name).base
+          const last = entry.name ? lastSummary(lastLoggedFor(sessions, entry.name)) : null
           return (
           <div key={entry.id} className={styles.exercise}>
             <div className={styles.exHead}>
@@ -229,6 +247,7 @@ export default function WorkoutSession() {
 
             <VariantPicker name={entry.name} onChange={(full) => renameEntry(entry.id, full)} />
 
+            {last && <p className={styles.lastTime}>{last}</p>}
 
             {entry.type === 'cardio' ? (
               <div className={styles.cardio}>
@@ -250,9 +269,8 @@ export default function WorkoutSession() {
                       <span className={styles.smallLabel}>Distance (km)</span>
                       <input
                         className={styles.input}
-                        type="number"
+                        type="text"
                         inputMode="decimal"
-                        step="0.1"
                         placeholder="5"
                         value={entry.distance ?? ''}
                         readOnly={entry.logged}
@@ -310,7 +328,7 @@ export default function WorkoutSession() {
                     />
                     <input
                       className={styles.input}
-                      type="number"
+                      type="text"
                       inputMode="decimal"
                       placeholder="kg"
                       value={set.weight}

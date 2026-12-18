@@ -19,7 +19,7 @@ function pick(row, ...keys) {
 
 function toNumber(v) {
   if (v === undefined || v === null || v === '') return null
-  const n = Number(v)
+  const n = Number(typeof v === 'string' ? v.replace(',', '.').trim() : v)
   return Number.isFinite(n) ? n : null
 }
 

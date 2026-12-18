@@ -1,5 +1,6 @@
 import { makeId } from './storage.js'
 import { isCardio, canonicalName, needsVariant } from '../data/exercises.js'
+import { parseNum } from './num.js'
 
 // A workout "draft" is the in-progress workout held in ActiveWorkoutContext.
 // Entries are either strength (sets with reps/weight + a per-set `logged`
@@ -97,9 +98,9 @@ export function commitEntries(log) {
         return {
           exerciseName: e.name,
           type: 'cardio',
-          minutes: e.minutes === '' ? null : Number(e.minutes),
+          minutes: parseNum(e.minutes),
           intensity: e.intensity || null,
-          distance: e.distance === '' || e.distance == null ? null : Number(e.distance),
+          distance: parseNum(e.distance),
           notes: (e.notes || '').trim(),
         }
       }
@@ -111,8 +112,8 @@ export function commitEntries(log) {
         sets: e.sets
           .filter((s) => s.logged)
           .map((s) => ({
-            reps: s.reps === '' ? null : Number(s.reps),
-            weight: s.weight === '' ? null : Number(s.weight),
+            reps: parseNum(s.reps),
+            weight: parseNum(s.weight),
           })),
       }
     })
