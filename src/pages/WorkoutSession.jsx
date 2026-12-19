@@ -6,14 +6,9 @@ import Button from '../components/Button.jsx'
 import { useActiveWorkout } from '../context/ActiveWorkoutContext.jsx'
 import { useAppData } from '../context/AppDataContext.jsx'
 import { usePlans } from '../context/TrainingPlansContext.jsx'
-import {
-  EXERCISE_GROUPS,
-  INTENSITIES,
-  splitVariant,
-  needsVariant,
-  hasDistance,
-} from '../data/exercises.js'
+import { INTENSITIES, splitVariant, needsVariant, hasDistance } from '../data/exercises.js'
 import VariantPicker from '../components/VariantPicker.jsx'
+import ExercisePicker from '../components/ExercisePicker.jsx'
 import { blankStrengthEntry, blankEntry, loggedCount, commitEntries } from '../lib/workoutDraft.js'
 import { lastLoggedFor } from '../lib/stats.js'
 import styles from './WorkoutSession.module.css'
@@ -32,28 +27,6 @@ function lastSummary(last) {
   }
   if (last.weight == null) return `Last time: ${last.reps} reps${when}`
   return `Last time: ${last.weight} kg${last.reps != null ? ` × ${last.reps}` : ''}${when}`
-}
-
-function ExerciseSelect({ value, onChange }) {
-  return (
-    <select
-      className={styles.exSelect}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      aria-label="Exercise"
-    >
-      <option value="">Choose an exercise…</option>
-      {EXERCISE_GROUPS.map((g) => (
-        <optgroup key={g.label} label={g.label}>
-          {g.options.map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
-  )
 }
 
 export default function WorkoutSession() {
@@ -224,7 +197,7 @@ export default function WorkoutSession() {
           return (
           <div key={entry.id} className={styles.exercise}>
             <div className={styles.exHead}>
-              <ExerciseSelect value={base} onChange={(b) => changeBase(entry.id, b)} />
+              <ExercisePicker value={base} onChange={(b) => changeBase(entry.id, b)} />
               {entry.type === 'cardio'
                 ? entry.targetMinutes && (
                     <span className={styles.target}>{entry.targetMinutes} min</span>
