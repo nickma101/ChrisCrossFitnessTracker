@@ -102,7 +102,7 @@ export default function PlanForm() {
     try {
       if (isEdit) await updatePlan(existing.id, payload)
       else await createPlan(payload)
-      navigate('/mytraining')
+      navigate('/workout')
     } catch (err) {
       setSaveError(err.message ?? 'Could not save the plan. Please try again.')
       setSaving(false)
@@ -150,7 +150,7 @@ export default function PlanForm() {
       {saveError && <p className={styles.saveError}>{saveError}</p>}
 
       <div className={styles.actions}>
-        <Button variant="ghost" onClick={() => navigate('/mytraining')} disabled={saving}>
+        <Button variant="ghost" onClick={() => navigate('/workout')} disabled={saving}>
           Cancel
         </Button>
         <Button onClick={handleSave} disabled={!canSave || saving}>

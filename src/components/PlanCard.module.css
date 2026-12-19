@@ -63,6 +63,20 @@
   font-weight: 600;
 }
 
+.start {
+  flex-shrink: 0;
+  padding: 0 18px;
+  background: transparent;
+  border: none;
+  border-left: 1px solid var(--border);
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.start:hover {
+  background: var(--surface-hover);
+}
+
 .delete {
   flex-shrink: 0;
   padding: 0 16px;

@@ -3,7 +3,7 @@ import ScheduleBadge from './ScheduleBadge.jsx'
 import { canonicalName } from '../data/exercises.js'
 import styles from './PlanCard.module.css'
 
-export default function PlanCard({ plan, onDelete }) {
+export default function PlanCard({ plan, onDelete, onStart }) {
   const count = plan.exercises?.length ?? 0
 
   return (
@@ -22,6 +22,16 @@ export default function PlanCard({ plan, onDelete }) {
         )}
         <ScheduleBadge schedule={plan.schedule} />
       </Link>
+      {onStart && (
+        <button
+          type="button"
+          className={styles.start}
+          onClick={() => onStart(plan)}
+          aria-label={`Start ${plan.name}`}
+        >
+          Start
+        </button>
+      )}
       {onDelete && (
         <button
           type="button"

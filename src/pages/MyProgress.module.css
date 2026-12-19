@@ -46,6 +46,49 @@
   color: var(--text-muted);
 }
 
+.goalSetter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.goalSetterLabel {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stepBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.stepBtn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.stepValue {
+  min-width: 22px;
+  text-align: center;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
 .tabs {
   display: flex;
   gap: 4px;

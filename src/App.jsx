@@ -12,7 +12,6 @@ import { ActiveWorkoutProvider } from './context/ActiveWorkoutContext.jsx'
 import Login from './pages/Login.jsx'
 import Workout from './pages/Workout.jsx'
 import WorkoutSession from './pages/WorkoutSession.jsx'
-import MyTraining from './pages/MyTraining.jsx'
 import PlanForm from './pages/PlanForm.jsx'
 import MyHistory from './pages/MyHistory.jsx'
 import SessionEditor from './pages/SessionEditor.jsx'
@@ -43,7 +42,7 @@ export default function App() {
                       <Route path="/workout" element={<Workout />} />
                       <Route path="/workout/session" element={<WorkoutSession />} />
 
-                      <Route path="/mytraining" element={<MyTraining />} />
+                      <Route path="/mytraining" element={<Navigate to="/workout" replace />} />
                       <Route path="/mytraining/new" element={<PlanForm />} />
                       <Route path="/mytraining/:id/edit" element={<PlanForm />} />
 

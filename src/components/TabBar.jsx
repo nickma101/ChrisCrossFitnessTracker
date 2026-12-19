@@ -4,7 +4,6 @@ import styles from './TabBar.module.css'
 
 const TABS = [
   { to: '/workout', icon: '🏋️', label: 'Workout' },
-  { to: '/mytraining', icon: '📋', label: 'MyTraining' },
   { to: '/history', icon: '🗓️', label: 'History' },
   { to: '/progress', icon: '📈', label: 'Progress' },
   // Coach is admin-only.

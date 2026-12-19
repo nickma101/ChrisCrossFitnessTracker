@@ -14,7 +14,7 @@ function startOfWeek(now = new Date()) {
 }
 
 export default function MyProgress() {
-  const { sessions, goals } = useAppData()
+  const { sessions, goals, updateGoals } = useAppData()
 
   const thisWeek = useMemo(
     () => sessions.filter((s) => s.performedAt >= startOfWeek()).length,
@@ -71,6 +71,28 @@ export default function MyProgress() {
             ? '🎉 Weekly goal reached — nice work!'
             : `${goal - thisWeek} more to hit your weekly goal.`}
         </p>
+        <div className={styles.goalSetter}>
+          <span className={styles.goalSetterLabel}>Target workouts per week</span>
+          <div className={styles.stepper}>
+            <button
+              type="button"
+              className={styles.stepBtn}
+              onClick={() => updateGoals({ weeklyWorkoutGoal: Math.max(1, goal - 1) })}
+              aria-label="Decrease weekly goal"
+            >
+              −
+            </button>
+            <span className={styles.stepValue}>{goal}</span>
+            <button
+              type="button"
+              className={styles.stepBtn}
+              onClick={() => updateGoals({ weeklyWorkoutGoal: Math.min(14, goal + 1) })}
+              aria-label="Increase weekly goal"
+            >
+              +
+            </button>
+          </div>
+        </div>
       </section>
 
       {sessions.length > 0 && (
