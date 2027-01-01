@@ -32,23 +32,22 @@ function exercisesIn(session) {
 }
 
 // The most recent previously-logged entry for an exercise, used to show a
-// "last time" hint while logging. Returns the heaviest set of that session for
-// strength ({ performedAt, weight, reps }), the effort for cardio
-// ({ performedAt, minutes, distance }), or null when it was never logged.
+// "last time" hint while logging. Returns every logged set of that session for
+// strength ({ performedAt, type: 'strength', sets: [{ weight, reps }] }), the
+// effort for cardio ({ performedAt, type: 'cardio', minutes, distance }), or
+// null when it was never logged.
 function lastFromEntry(session, e) {
   if (e.type === 'cardio') {
     if (e.minutes == null && e.distance == null) return null
-    return { performedAt: session.performedAt, minutes: e.minutes ?? null, distance: e.distance ?? null }
+    return { performedAt: session.performedAt, type: 'cardio', minutes: e.minutes ?? null, distance: e.distance ?? null }
   }
-  const sets = e.sets ?? []
+  const sets = (e.sets ?? []).filter((st) => st.weight != null || st.reps != null)
   if (!sets.length) return null
-  let top = null
-  for (const st of sets) {
-    if (st.weight != null && (top == null || top.weight == null || st.weight > top.weight)) top = st
+  return {
+    performedAt: session.performedAt,
+    type: 'strength',
+    sets: sets.map((st) => ({ weight: st.weight ?? null, reps: st.reps ?? null })),
   }
-  if (!top) top = sets[sets.length - 1]
-  if (top.weight == null && top.reps == null) return null
-  return { performedAt: session.performedAt, weight: top.weight ?? null, reps: top.reps ?? null }
 }
 
 export function lastLoggedFor(sessions, exerciseName) {

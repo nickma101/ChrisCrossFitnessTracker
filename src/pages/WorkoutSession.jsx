@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Navigate } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
-import EmptyState from '../components/EmptyState.jsx'
 import Button from '../components/Button.jsx'
 import { useActiveWorkout } from '../context/ActiveWorkoutContext.jsx'
 import { useAppData } from '../context/AppDataContext.jsx'
@@ -15,18 +14,24 @@ import styles from './WorkoutSession.module.css'
 
 const LAST_DATE = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' })
 
-// "Last time: 100 kg × 8 · 3 Dec" from a lastLoggedFor() result.
-function lastSummary(last) {
+function formatSet(s) {
+  if (s.weight == null) return `${s.reps} reps`
+  return `${s.weight} kg${s.reps != null ? ` × ${s.reps}` : ''}`
+}
+
+// Build the "last time" hint from a lastLoggedFor() result: the date plus the
+// last three sets (strength) or the effort (cardio), each as its own line.
+function lastHint(last) {
   if (!last) return null
-  const when = ` · ${LAST_DATE.format(new Date(last.performedAt))}`
-  if (last.minutes != null || last.distance != null) {
+  const when = LAST_DATE.format(new Date(last.performedAt))
+  if (last.type === 'cardio') {
     const bits = []
     if (last.minutes != null) bits.push(`${last.minutes} min`)
     if (last.distance != null) bits.push(`${last.distance} km`)
-    return `Last time: ${bits.join(' · ')}${when}`
+    return { when, lines: [bits.join(' · ')] }
   }
-  if (last.weight == null) return `Last time: ${last.reps} reps${when}`
-  return `Last time: ${last.weight} kg${last.reps != null ? ` × ${last.reps}` : ''}${when}`
+  // The last three sets of the most recent session, oldest of the three first.
+  return { when, lines: last.sets.slice(-3).map(formatSet) }
 }
 
 export default function WorkoutSession() {
@@ -38,18 +43,9 @@ export default function WorkoutSession() {
 
   const logged = useMemo(() => (active ? loggedCount(active.log) : 0), [active])
 
-  if (!active) {
-    return (
-      <div>
-        <PageHeader icon="🏋️" title="Workout" />
-        <EmptyState
-          icon="🏋️"
-          message="No workout in progress. Start one from the Workout tab."
-          action={<Button onClick={() => navigate('/workout')}>Go to Workout</Button>}
-        />
-      </div>
-    )
-  }
+  // No active workout (e.g. reopening the app on the session URL): go straight
+  // to the Workout tab instead of showing a dead-end "nothing here" screen.
+  if (!active) return <Navigate to="/workout" replace />
 
   const setLog = (fn) => patchWorkout((a) => ({ ...a, log: fn(a.log) }))
   const setName = (name) => patchWorkout((a) => ({ ...a, name }))
@@ -193,7 +189,7 @@ export default function WorkoutSession() {
       <div className={styles.exercises}>
         {active.log.map((entry) => {
           const base = splitVariant(entry.name).base
-          const last = entry.name ? lastSummary(lastLoggedFor(sessions, entry.name)) : null
+          const last = entry.name ? lastHint(lastLoggedFor(sessions, entry.name)) : null
           return (
           <div key={entry.id} className={styles.exercise}>
             <div className={styles.exHead}>
@@ -220,7 +216,21 @@ export default function WorkoutSession() {
 
             <VariantPicker name={entry.name} onChange={(full) => renameEntry(entry.id, full)} />
 
-            {last && <p className={styles.lastTime}>{last}</p>}
+            {last && (
+              <div className={styles.lastTime}>
+                <span className={styles.lastTimeLabel}>Last time · {last.when}</span>
+                <div className={styles.lastSets}>
+                  {last.lines.map((line, i) => (
+                    <span key={i} className={styles.lastSet}>
+                      {last.lines.length > 1 && (
+                        <span className={styles.lastSetNum}>{i + 1}</span>
+                      )}
+                      {line}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {entry.type === 'cardio' ? (
               <div className={styles.cardio}>

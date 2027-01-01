@@ -1,4 +1,5 @@
-import { EXERCISE_GROUPS, INTENSITIES, isCardio, splitVariant } from '../data/exercises.js'
+import { INTENSITIES, isCardio, splitVariant } from '../data/exercises.js'
+import ExercisePicker from './ExercisePicker.jsx'
 import VariantPicker from './VariantPicker.jsx'
 import styles from './ExerciseRow.module.css'
 
@@ -13,23 +14,7 @@ export default function ExerciseRow({ index, exercise, onChange, onRemove }) {
     <div className={styles.row}>
       <div className={styles.rowHeader}>
         <span className={styles.badge}>{index + 1}</span>
-        <select
-          className={styles.select}
-          value={base}
-          onChange={(e) => changeName(e.target.value)}
-          aria-label="Exercise"
-        >
-          <option value="">Choose an exercise…</option>
-          {EXERCISE_GROUPS.map((group) => (
-            <optgroup key={group.label} label={group.label}>
-              {group.options.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+        <ExercisePicker value={base} onChange={changeName} />
         <button
           type="button"
           className={styles.remove}
